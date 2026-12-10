@@ -38,8 +38,11 @@ class FirestoreService(context: Context) {
         FirebaseFirestore.getInstance(databaseId)
     }
 
+    private fun currentUidOrNull(): String? =
+        runCatching { Firebase.auth.currentUser?.uid }.getOrNull()
+
     private fun requireAuthenticatedUid(expectedUid: String): String {
-        val currentUid = Firebase.auth.currentUser?.uid
+        val currentUid = currentUidOrNull()
             ?: throw IllegalStateException("Firebase Authentication is required.")
         require(currentUid == expectedUid) {
             "User ownership mismatch."
@@ -52,7 +55,7 @@ class FirestoreService(context: Context) {
         limit: Long = 50L
     ): Flow<Result<List<CloudConversationDoc>>> = callbackFlow {
         val path = "users/$uid/conversations"
-        if (!isConfigured || Firebase.auth.currentUser?.uid != uid) {
+        if (!isConfigured || currentUidOrNull() != uid) {
             trySend(Result.failure(IllegalStateException("Not authenticated for cloud sync.")))
             close()
             return@callbackFlow
@@ -351,7 +354,7 @@ class FirestoreService(context: Context) {
         limit: Long = 150L
     ): Flow<Result<List<CloudMessageDoc>>> = callbackFlow {
         val path = "users/$uid/conversations/$conversationCloudId/messages"
-        if (!isConfigured || Firebase.auth.currentUser?.uid != uid) {
+        if (!isConfigured || currentUidOrNull() != uid) {
             trySend(Result.failure(IllegalStateException("Not authenticated for cloud messages.")))
             close()
             return@callbackFlow
@@ -396,7 +399,7 @@ class FirestoreService(context: Context) {
         limit: Long = 60L
     ): Flow<Result<List<CloudImageHistoryDoc>>> = callbackFlow {
         val path = "users/$uid/images"
-        if (!isConfigured || Firebase.auth.currentUser?.uid != uid) {
+        if (!isConfigured || currentUidOrNull() != uid) {
             trySend(Result.failure(IllegalStateException("Not authenticated for image sync.")))
             close()
             return@callbackFlow
@@ -518,7 +521,7 @@ class FirestoreService(context: Context) {
         limit: Long = 60L
     ): Flow<Result<List<CloudVideoProjectDoc>>> = callbackFlow {
         val path = "users/$uid/videoProjects"
-        if (!isConfigured || Firebase.auth.currentUser?.uid != uid) {
+        if (!isConfigured || currentUidOrNull() != uid) {
             trySend(Result.failure(IllegalStateException("Not authenticated for video project sync.")))
             close()
             return@callbackFlow
@@ -635,7 +638,7 @@ class FirestoreService(context: Context) {
         limit: Long = 60L
     ): Flow<Result<List<CloudVideoGenerationDoc>>> = callbackFlow {
         val path = "users/$uid/videoGenerations"
-        if (!isConfigured || Firebase.auth.currentUser?.uid != uid) {
+        if (!isConfigured || currentUidOrNull() != uid) {
             trySend(Result.failure(IllegalStateException("Not authenticated for video generation sync.")))
             close()
             return@callbackFlow

@@ -72,6 +72,8 @@ object AuthValidators {
     fun mapThrowableToMessage(error: Throwable): String {
         val root = generateSequence(error) { it.cause }.lastOrNull() ?: error
         return when (root) {
+            is FirebaseNotConfiguredException ->
+                root.message ?: "Firebase configuration (app/google-services.json) is missing in this build."
             is FirebaseAuthRecentLoginRequiredException ->
                 "Please sign in again to confirm this sensitive account action."
             is FirebaseAuthUserCollisionException ->

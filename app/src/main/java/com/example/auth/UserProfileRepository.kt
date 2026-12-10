@@ -26,7 +26,7 @@ class UserProfileRepository(context: Context) {
     }
 
     private fun requireUid(): String {
-        return Firebase.auth.currentUser?.uid
+        return runCatching { Firebase.auth.currentUser?.uid }.getOrNull()
             ?: throw IllegalStateException("User must be signed in before accessing profile storage.")
     }
 

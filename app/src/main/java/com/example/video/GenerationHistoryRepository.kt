@@ -146,7 +146,7 @@ class GenerationHistoryRepository(
 
     private fun canAccessCloud(userId: String): Boolean {
         if (userId.isBlank() || !firestoreService.isConfigured) return false
-        if (Firebase.auth.currentUser?.uid != userId) return false
+        if (runCatching { Firebase.auth.currentUser?.uid }.getOrNull() != userId) return false
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return true
         val net = cm.activeNetwork ?: return false
         val caps = cm.getNetworkCapabilities(net) ?: return false

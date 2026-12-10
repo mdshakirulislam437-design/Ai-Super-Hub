@@ -22,10 +22,13 @@ class VideoProjectRepository(
     private val dao: VideoProjectDao,
     private val firestoreService: FirestoreService
 ) {
+    private fun currentUidOrNull(): String? =
+        runCatching { Firebase.auth.currentUser?.uid }.getOrNull()
+
     private val _syncStatus = MutableStateFlow(
         VideoSyncStatus(
             isCloudConfigured = firestoreService.isConfigured,
-            isAuthenticated = Firebase.auth.currentUser != null
+            isAuthenticated = currentUidOrNull() != null
         )
     )
     val syncStatus: StateFlow<VideoSyncStatus> = _syncStatus.asStateFlow()
@@ -202,7 +205,7 @@ class VideoProjectRepository(
         if (!cloudReady) {
             _syncStatus.value = _syncStatus.value.copy(
                 isCloudConfigured = firestoreService.isConfigured,
-                isAuthenticated = Firebase.auth.currentUser?.uid == ownerId,
+                isAuthenticated = currentUidOrNull() == ownerId,
                 isSyncing = false,
                 lastSyncError = null
             )
@@ -259,14 +262,14 @@ class VideoProjectRepository(
         val pendingCount = if (ownerId.isBlank()) 0 else dao.getPendingSync(ownerId).size
         _syncStatus.value = _syncStatus.value.copy(
             isCloudConfigured = firestoreService.isConfigured,
-            isAuthenticated = Firebase.auth.currentUser?.uid == ownerId && ownerId.isNotBlank(),
+            isAuthenticated = currentUidOrNull() == ownerId && ownerId.isNotBlank(),
             pendingCount = pendingCount
         )
     }
 
     private fun canAccessCloud(ownerId: String): Boolean {
         if (ownerId.isBlank() || !firestoreService.isConfigured) return false
-        if (Firebase.auth.currentUser?.uid != ownerId) return false
+        if (currentUidOrNull() != ownerId) return false
         return isNetworkAvailable()
     }
 

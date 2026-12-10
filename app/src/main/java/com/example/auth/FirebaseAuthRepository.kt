@@ -10,13 +10,14 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.example.R
+import com.example.BuildConfig
 import com.example.model.AuthUserSnapshot
 import com.example.network.BackendAuthProvider
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -52,7 +53,27 @@ class FirebaseAuthRepository(
         get() = injectedAuth ?: runCatching { Firebase.auth }.getOrNull()
 
     private fun requireAuth(): FirebaseAuth =
-        auth ?: throw IllegalStateException("Firebase Authentication is not initialized.")
+        auth ?: throw FirebaseNotConfiguredException()
+
+    fun isFirebaseConfigured(context: Context): Boolean {
+        if (!BuildConfig.FIREBASE_CONFIGURED) return false
+        val appInitialized = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
+        return appInitialized && resolveWebClientId(context) != null
+    }
+
+    @Suppress("DiscouragedApi")
+    internal fun resolveWebClientId(context: Context): String? {
+        val resId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
+        if (resId == 0) return null
+        return runCatching { context.getString(resId) }
+            .getOrNull()
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+    }
 
     fun currentUserSnapshot(): AuthUserSnapshot? = auth?.currentUser?.toSnapshot()
 
@@ -78,7 +99,9 @@ class FirebaseAuthRepository(
 
     suspend fun signInWithGoogle(activityContext: Context): Result<AuthUserSnapshot> {
         return try {
-            val serverClientId = activityContext.getString(R.string.default_web_client_id)
+            val firebaseAuth = auth ?: return Result.failure(FirebaseNotConfiguredException())
+            val serverClientId = resolveWebClientId(activityContext)
+                ?: return Result.failure(FirebaseNotConfiguredException())
             val option = GetSignInWithGoogleOption.Builder(serverClientId).build()
             val request = GetCredentialRequest.Builder()
                 .addCredentialOption(option)
@@ -93,7 +116,7 @@ class FirebaseAuthRepository(
                 ?: return Result.failure(IllegalStateException("Google Sign-In did not return an ID token."))
 
             val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
-            val authResult = requireAuth().signInWithCredential(firebaseCredential).awaitResult()
+            val authResult = firebaseAuth.signInWithCredential(firebaseCredential).awaitResult()
             val user = authResult.user
                 ?: return Result.failure(IllegalStateException("Firebase sign-in returned no user."))
             Result.success(user.toSnapshot())
@@ -120,8 +143,8 @@ class FirebaseAuthRepository(
     suspend fun trySilentGoogleSignIn(activityContext: Context): AuthUserSnapshot? {
         val firebaseAuth = auth ?: return null
         if (firebaseAuth.currentUser != null) return firebaseAuth.currentUser?.toSnapshot()
+        val serverClientId = resolveWebClientId(activityContext) ?: return null
         return try {
-            val serverClientId = activityContext.getString(R.string.default_web_client_id)
             val googleIdOption = GetGoogleIdOption.Builder()
                 .setFilterByAuthorizedAccounts(true)
                 .setAutoSelectEnabled(true)
@@ -146,8 +169,9 @@ class FirebaseAuthRepository(
     suspend fun reauthenticateWithGoogle(activityContext: Context): Result<Unit> {
         val currentUser = auth?.currentUser
             ?: return Result.failure(IllegalStateException("No active user session."))
+        val serverClientId = resolveWebClientId(activityContext)
+            ?: return Result.failure(FirebaseNotConfiguredException())
         return try {
-            val serverClientId = activityContext.getString(R.string.default_web_client_id)
             val option = GetSignInWithGoogleOption.Builder(serverClientId).build()
             val request = GetCredentialRequest.Builder()
                 .addCredentialOption(option)
@@ -311,3 +335,8 @@ class FirebaseAuthRepository(
 
 class GoogleSignInCancelledException :
     Exception("Sign-in was cancelled. Please select an account to continue.")
+
+class FirebaseNotConfiguredException :
+    IllegalStateException(
+        "Firebase configuration (app/google-services.json) is missing in this build. Google Sign-In and cloud sync are disabled until a valid Firebase configuration is added."
+    )

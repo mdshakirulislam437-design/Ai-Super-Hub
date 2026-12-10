@@ -85,12 +85,16 @@ fun AiSuperHubApp(
                 AuthLoadingScreen()
             }
             is AuthSessionState.Unauthenticated -> {
+                val isFirebaseConfigured = remember(context) {
+                    authViewModel.isFirebaseConfigured(context)
+                }
                 LaunchedEffect(Unit) {
                     PerformanceMonitor.recordAuthResolved()
                     authViewModel.attemptSilentSignInIfNeeded(context)
                 }
                 AuthFlowHost(
                     actionState = actionState,
+                    isFirebaseConfigured = isFirebaseConfigured,
                     appLanguageCode = settings.appLanguageCode,
                     themeMode = settings.themeMode,
                     onOpenLanguagePicker = { showAppLanguageDialog = true },

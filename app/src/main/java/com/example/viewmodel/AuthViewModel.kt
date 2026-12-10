@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.auth.AuthValidators
 import com.example.auth.FirebaseAuthRepository
+import com.example.auth.FirebaseNotConfiguredException
 import com.example.auth.GoogleSignInCancelledException
 import com.example.auth.UserProfileRepository
 import com.example.data.local.PreferencesManager
@@ -88,9 +89,13 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         _needsReauthForDelete.value = false
     }
 
+    fun isFirebaseConfigured(context: Context): Boolean =
+        authRepository.isFirebaseConfigured(context)
+
     fun attemptSilentSignInIfNeeded(activityContext: Context) {
         if (silentSignInAttempted) return
         silentSignInAttempted = true
+        if (!authRepository.isFirebaseConfigured(activityContext)) return
         if (authRepository.currentUserSnapshot() != null) return
         viewModelScope.launch {
             val signedInUser = authRepository.trySilentGoogleSignIn(activityContext)
@@ -118,7 +123,10 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                             "Sign-in was cancelled. Please select an account to continue."
                         else -> AuthValidators.mapThrowableToMessage(err)
                     }
-                    _actionState.value = AuthActionState.Error(message)
+                    _actionState.value = AuthActionState.Error(
+                        message = message,
+                        requiresManualConsoleSetup = err is FirebaseNotConfiguredException
+                    )
                 }
             )
         }

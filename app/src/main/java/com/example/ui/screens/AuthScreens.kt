@@ -101,6 +101,7 @@ fun AuthLoadingScreen(modifier: Modifier = Modifier) {
 @Composable
 fun AuthFlowHost(
     actionState: AuthActionState,
+    isFirebaseConfigured: Boolean = true,
     appLanguageCode: String,
     themeMode: ThemeMode,
     onOpenLanguagePicker: () -> Unit,
@@ -135,6 +136,7 @@ fun AuthFlowHost(
         }
         CreateAccountScreen(
             actionState = actionState,
+            isFirebaseConfigured = isFirebaseConfigured,
             appLanguageCode = appLanguageCode,
             themeMode = themeMode,
             onBackToLogin = {
@@ -150,6 +152,7 @@ fun AuthFlowHost(
     } else {
         LoginScreen(
             actionState = actionState,
+            isFirebaseConfigured = isFirebaseConfigured,
             appLanguageCode = appLanguageCode,
             themeMode = themeMode,
             onOpenLanguagePicker = onOpenLanguagePicker,
@@ -244,6 +247,7 @@ private fun AuthTopUtilityBar(
 @Composable
 fun LoginScreen(
     actionState: AuthActionState,
+    isFirebaseConfigured: Boolean = true,
     appLanguageCode: String,
     themeMode: ThemeMode,
     onOpenLanguagePicker: () -> Unit,
@@ -325,9 +329,18 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
+            if (!isFirebaseConfigured) {
+                AuthStatusBanner(
+                    message = "Firebase configuration (app/google-services.json) is missing in this build. Google Sign-In and cloud sync are disabled until a valid Firebase configuration is added.",
+                    isWarning = true,
+                    bannerTag = "firebase_missing_banner"
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+            }
+
             Button(
                 onClick = onGoogleSignIn,
-                enabled = !isLoading,
+                enabled = !isLoading && isFirebaseConfigured,
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -516,6 +529,7 @@ fun LoginScreen(
 @Composable
 fun CreateAccountScreen(
     actionState: AuthActionState,
+    isFirebaseConfigured: Boolean = true,
     appLanguageCode: String,
     themeMode: ThemeMode,
     onBackToLogin: () -> Unit,
@@ -762,9 +776,18 @@ fun CreateAccountScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
+            if (!isFirebaseConfigured) {
+                AuthStatusBanner(
+                    message = "Firebase configuration (app/google-services.json) is missing in this build. Google Sign-In is disabled until Firebase is configured.",
+                    isWarning = true,
+                    bannerTag = "firebase_missing_banner"
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+
             OutlinedButton(
                 onClick = onGoogleSignIn,
-                enabled = !isLoading,
+                enabled = !isLoading && isFirebaseConfigured,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -913,7 +936,8 @@ fun EmailVerificationBanner(
 @Composable
 private fun AuthStatusBanner(
     message: String,
-    isWarning: Boolean
+    isWarning: Boolean,
+    bannerTag: String = "auth_status_banner"
 ) {
     val containerColor = if (isWarning) {
         MaterialTheme.colorScheme.surfaceVariant
@@ -937,7 +961,7 @@ private fun AuthStatusBanner(
         modifier = Modifier
             .fillMaxWidth()
             .border(1.dp, iconColor.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
-            .testTag("auth_status_banner")
+            .testTag(bannerTag)
     ) {
         Row(
             verticalAlignment = Alignment.Top,

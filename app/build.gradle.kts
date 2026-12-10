@@ -1,11 +1,17 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
-  alias(libs.plugins.google.services)
+}
+
+val hasGoogleServicesJson = file("google-services.json").isFile
+if (hasGoogleServicesJson) {
+  apply(plugin = libs.plugins.google.services.get().pluginId)
+} else {
+  logger.lifecycle(
+    "app/google-services.json not found — skipping Google Services plugin; Firebase features will report unconfigured at runtime."
+  )
 }
 
 android {
@@ -39,6 +45,7 @@ android {
       ).trim().replace("\\", "\\\\").replace("\"", "\\\"")
 
     buildConfigField("String", "BACKEND_BASE_URL", "\"$resolvedBackendBaseUrl\"")
+    buildConfigField("boolean", "FIREBASE_CONFIGURED", hasGoogleServicesJson.toString())
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
 
@@ -109,8 +116,6 @@ secrets {
   ignoreList.add("ADMIN_PASSCODE")
   ignoreList.add("ADMIN_SESSION_SECRET")
 }
-
-googleServices { missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN }
 
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
