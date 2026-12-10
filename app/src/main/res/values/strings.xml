@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">AI Super Hub</string>
+    <string name="demo_mode_label">Demo Mode</string>
+    <string name="demo_mode_banner">Demo Mode active — Connect a backend AI provider for live responses</string>
+    <string name="cd_open_menu">Open navigation menu</string>
+    <string name="cd_new_chat">Start new chat</string>
+    <string name="cd_attach">Open attachment menu</string>
+    <string name="cd_voice_input">Voice input</string>
+    <string name="cd_send_message">Send message</string>
+    <string name="cd_stop_generating">Stop generating</string>
+    <string name="cd_copy_message">Copy message</string>
+    <string name="cd_regenerate_message">Regenerate response</string>
+    <string name="cd_edit_message">Edit message</string>
+    <string name="cd_model_selector">Select AI model category</string>
+    <string name="cd_app_logo">AI Super Hub logo</string>
+    <string name="cd_toggle_password">Toggle password visibility</string>
+    <string name="cd_user_avatar">User profile avatar</string>
+    <string name="cd_back_button">Navigate back</string>
+    <string name="cd_theme_toggle">Toggle color theme</string>
+    <string name="cd_language_picker">Change language</string>
+    <string name="admin_dashboard">Admin Dashboard</string>
+    <string name="privacy_center">Privacy &amp; Security</string>
+</resources>

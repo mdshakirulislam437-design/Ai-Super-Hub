@@ -1,0 +1,17 @@
+{
+  "code": "th",
+  "nativeName": "ไทย",
+  "englishName": "Thai",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 18,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "ภาษาและภูมิภาค",
+    "settings.title": "การตั้งค่า",
+    "settings.app_language": "ภาษาของแอป",
+    "settings.fallback_language": "ภาษาสำรอง",
+    "language.picker_title": "เลือกภาษา"
+  }
+}

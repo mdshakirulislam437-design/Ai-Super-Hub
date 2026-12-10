@@ -1,0 +1,17 @@
+{
+  "code": "de",
+  "nativeName": "Deutsch",
+  "englishName": "German",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 24,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Sprache & Region",
+    "settings.title": "Einstellungen",
+    "settings.app_language": "App-Sprache",
+    "settings.fallback_language": "Ausweichsprache",
+    "language.picker_title": "Sprache wählen"
+  }
+}

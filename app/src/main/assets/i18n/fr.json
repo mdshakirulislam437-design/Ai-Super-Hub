@@ -1,0 +1,19 @@
+{
+  "code": "fr",
+  "nativeName": "Français",
+  "englishName": "French",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 40,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Langue et région",
+    "settings.title": "Paramètres",
+    "settings.language_section": "Langue et région",
+    "settings.app_language": "Langue de l'application",
+    "settings.fallback_language": "Langue de secours",
+    "settings.ai_language": "Langue de réponse IA",
+    "language.picker_title": "Choisir la langue"
+  }
+}

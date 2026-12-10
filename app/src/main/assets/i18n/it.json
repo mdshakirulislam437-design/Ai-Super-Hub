@@ -1,0 +1,17 @@
+{
+  "code": "it",
+  "nativeName": "Italiano",
+  "englishName": "Italian",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 20,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Lingua e regione",
+    "settings.title": "Impostazioni",
+    "settings.app_language": "Lingua dell'app",
+    "settings.fallback_language": "Lingua di riserva",
+    "language.picker_title": "Scegli lingua"
+  }
+}

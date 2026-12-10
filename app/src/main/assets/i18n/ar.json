@@ -1,0 +1,22 @@
+{
+  "code": "ar",
+  "nativeName": "العربية",
+  "englishName": "Arabic",
+  "isRtl": true,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 42,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "اللغة والمنطقة",
+    "settings.title": "الإعدادات",
+    "settings.language_section": "اللغة والمنطقة",
+    "settings.app_language": "لغة واجهة التطبيق",
+    "settings.fallback_language": "اللغة الاحتياطية",
+    "settings.ai_language": "لغة رد الذكاء الاصطناعي",
+    "language.picker_title": "اختر اللغة",
+    "language.recommended": "موصى بها",
+    "language.recently_used": "المستخدمة مؤخرًا",
+    "language.all_languages": "جميع اللغات المدعومة"
+  }
+}

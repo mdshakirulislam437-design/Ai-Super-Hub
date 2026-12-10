@@ -1,0 +1,157 @@
+package com.example.data
+
+data class FileAnalysisStudioStrings(
+    val studioTitle: String = "AI File Analysis Studio",
+    val studioSubtitle: String = "Analyze documents, PDFs, spreadsheets, presentations & images grounded in real extracted content.",
+    val uploadTitle: String = "Upload File",
+    val uploadDesc: String = "Pick single or multiple PDF, DOCX, XLSX, CSV, PPTX & image files",
+    val documentTitle: String = "Document Analysis",
+    val documentDesc: String = "Summarize, explain, extract dates/names, bullets & Q&A sets",
+    val pdfTitle: String = "PDF Analysis",
+    val pdfDesc: String = "Page-aware extraction, headings & scanned-PDF OCR notice",
+    val spreadsheetTitle: String = "Excel & CSV Analytics",
+    val spreadsheetDesc: String = "Preview sheets, stats, missing/outlier checks & bar charts",
+    val presentationTitle: String = "PowerPoint Analysis",
+    val presentationDesc: String = "Slide-by-slide text, speaker notes & deck summaries",
+    val imageTitle: String = "Image Analysis & OCR",
+    val imageDesc: String = "Visible text OCR, diagrams & chart inspection",
+    val chatTitle: String = "Chat With Files",
+    val chatDesc: String = "Context-grounded multi-file Q&A with exact source references",
+    val compareTitle: String = "Multi-File Compare",
+    val compareDesc: String = "Compare documents or spreadsheets side by side",
+    val libraryTitle: String = "File Library",
+    val libraryDesc: String = "Search, rename labels, inspect storage & delete files",
+    val historyTitle: String = "History & Saved",
+    val historyDesc: String = "Saved results, past runs & export history",
+    val supportedTypesLabel: String = "Supported: PDF, DOCX, TXT, MD, XLSX, CSV, PPTX, JPG, JPEG, PNG, WEBP (Max 12 MB)",
+    val aiConnectedBadge: String = "Backend AI Connected",
+    val aiUnavailableBadge: String = "Backend AI Key Missing — Local parsing works; AI Q&A requires server key",
+    val visionUnavailableBadge: String = "Vision/OCR Key Missing — Image OCR & scanned PDF reading require Vision key",
+    val askAiHint: String = "Ask AI about your file...",
+    val recentFilesTitle: String = "Recent Files",
+    val savedResultsTitle: String = "Saved Results"
+)
+
+fun localizedFileAnalysisStrings(langCode: String): FileAnalysisStudioStrings = when (langCode) {
+    "bn" -> FileAnalysisStudioStrings(
+        studioTitle = "AI ফাইল অ্যানালাইসিস স্টুডিও",
+        studioSubtitle = "PDF, DOCX, Excel/CSV, PowerPoint ও ছবি বিশ্লেষণ করুন প্রকৃত কনটেন্টের ভিত্তিতে।",
+        uploadTitle = "ফাইল আপলোড",
+        uploadDesc = "PDF, DOCX, XLSX, CSV, PPTX এবং ছবি নির্বাচন করুন",
+        documentTitle = "ডকুমেন্ট বিশ্লেষণ",
+        documentDesc = "সারাংশ, সহজ ব্যাখ্যা, বুলেট, প্রশ্নোত্তর ও তারিখ-তথ্য",
+        pdfTitle = "PDF বিশ্লেষণ",
+        pdfDesc = "পৃষ্ঠা-ভিত্তিক টেক্সট, শিরোনাম এবং স্ক্যানড PDF সতর্কতা",
+        spreadsheetTitle = "Excel ও CSV বিশ্লেষণ",
+        spreadsheetDesc = "শীট প্রিভিউ, পরিসংখ্যান, অসঙ্গতি যাচাই ও চার্ট",
+        presentationTitle = "PowerPoint বিশ্লেষণ",
+        presentationDesc = "স্লাইড নম্বরসহ টেক্সট ও প্রেজেন্টেশন সারাংশ",
+        imageTitle = "ছবি ও OCR বিশ্লেষণ",
+        imageDesc = "ছবির লেখা শনাক্তকরণ, ডায়াগ্রাম ও চার্ট ব্যাখ্যা",
+        chatTitle = "ফাইলের সাথে চ্যাট",
+        chatDesc = "উৎস রেফারেন্সসহ ফাইল-ভিত্তিক প্রশ্নোত্তর",
+        compareTitle = "একাধিক ফাইল তুলনা",
+        compareDesc = "দুটি PDF বা স্প্রেডশিটের মিল ও পার্থক্য দেখুন",
+        libraryTitle = "ফাইল লাইব্রেরি",
+        libraryDesc = "অনুসন্ধান, নাম পরিবর্তন, স্টোরেজ ও ফাইল মুছুন",
+        historyTitle = "ইতিহাস ও সংরক্ষিত",
+        historyDesc = "সংরক্ষিত ফলাফল এবং পূর্বের বিশ্লেষণ",
+        aiConnectedBadge = "ব্যাকএন্ড AI সংযুক্ত",
+        aiUnavailableBadge = "ব্যাকএন্ড AI কী নেই — লোকাল পার্সিং চালু; AI বিশ্লেষণে সার্ভার কী প্রয়োজন",
+        visionUnavailableBadge = "ভিশন/OCR কী নেই — ছবির টেক্সট পড়তে সার্ভার কী প্রয়োজন",
+        askAiHint = "আপনার ফাইল সম্পর্কে প্রশ্ন লিখুন...",
+        recentFilesTitle = "সাম্প্রতিক ফাইল",
+        savedResultsTitle = "সংরক্ষিত ফলাফল"
+    )
+    "hi" -> FileAnalysisStudioStrings(
+        studioTitle = "AI फ़ाइल विश्लेषण स्टूडियो",
+        studioSubtitle = "PDF, DOCX, Excel/CSV, PowerPoint और छवियों का सटीक विश्लेषण।",
+        uploadTitle = "फ़ाइल अपलोड करें",
+        documentTitle = "दस्तावेज़ विश्लेषण",
+        pdfTitle = "PDF विश्लेषण",
+        spreadsheetTitle = "Excel व CSV विश्लेषण",
+        presentationTitle = "PowerPoint विश्लेषण",
+        imageTitle = "छवि व OCR विश्लेषण",
+        chatTitle = "फ़ाइल से चैट करें",
+        compareTitle = "मल्टी-फ़ाइल तुलना",
+        libraryTitle = "फ़ाइल लाइब्रेरी",
+        historyTitle = "इतिहास और सहेजे परिणाम",
+        aiConnectedBadge = "बैकएंड AI कनेक्टेड",
+        aiUnavailableBadge = "बैकएंड AI कुंजी नहीं मिली",
+        askAiHint = "अपनी फ़ाइल के बारे में पूछें...",
+        recentFilesTitle = "हाल की फ़ाइलें",
+        savedResultsTitle = "सहेजे गए परिणाम"
+    )
+    "ur" -> FileAnalysisStudioStrings(
+        studioTitle = "AI فائل تجزیہ اسٹوڈیو",
+        studioSubtitle = "PDF، DOCX، Excel/CSV، PowerPoint اور تصاویر کا مستند تجزیہ۔",
+        uploadTitle = "فائل اپ لوڈ کریں",
+        documentTitle = "دستاویز کا تجزیہ",
+        pdfTitle = "PDF تجزیہ",
+        spreadsheetTitle = "Excel اور CSV تجزیہ",
+        presentationTitle = "PowerPoint تجزیہ",
+        imageTitle = "تصویر اور OCR تجزیہ",
+        chatTitle = "فائل کے ساتھ چیٹ",
+        compareTitle = "ملٹی فائل موازنہ",
+        libraryTitle = "فائل لائبریری",
+        historyTitle = "ہسٹری اور محفوظ نتائج",
+        recentFilesTitle = "حالیہ فائلیں",
+        savedResultsTitle = "محفوظ نتائج"
+    )
+    "ar" -> FileAnalysisStudioStrings(
+        studioTitle = "استوديو تحليل الملفات بالذكاء الاصطناعي",
+        studioSubtitle = "تحليل المستندات وملفات PDF وجداول البيانات والعروض التقديمية والصور بدقة.",
+        uploadTitle = "رفع ملف",
+        documentTitle = "تحليل المستندات",
+        pdfTitle = "تحليل PDF",
+        spreadsheetTitle = "تحليل Excel و CSV",
+        presentationTitle = "تحليل PowerPoint",
+        imageTitle = "تحليل الصور و OCR",
+        chatTitle = "الدردشة مع الملفات",
+        compareTitle = "مقارنة الملفات",
+        libraryTitle = "مكتبة الملفات",
+        historyTitle = "السجل والمحفوظات",
+        recentFilesTitle = "الملفات الأخيرة",
+        savedResultsTitle = "النتائج المحفوظة"
+    )
+    "fa" -> FileAnalysisStudioStrings(
+        studioTitle = "استودیو تحلیل فایل هوش مصنوعی",
+        uploadTitle = "بارگذاری فایل",
+        documentTitle = "تحلیل سند",
+        pdfTitle = "تحلیل PDF",
+        spreadsheetTitle = "تحلیل Excel و CSV",
+        presentationTitle = "تحلیل PowerPoint",
+        imageTitle = "تحلیل تصویر و OCR",
+        chatTitle = "گفتگو با فایل‌ها",
+        compareTitle = "مقایسه چند فایل",
+        libraryTitle = "کتابخانه فایل‌ها",
+        historyTitle = "تاریخچه و ذخیره‌شده‌ها"
+    )
+    "es" -> FileAnalysisStudioStrings(
+        studioTitle = "Estudio de Análisis de Archivos",
+        uploadTitle = "Subir Archivo",
+        documentTitle = "Análisis de Documentos",
+        pdfTitle = "Análisis de PDF",
+        spreadsheetTitle = "Análisis de Excel y CSV",
+        presentationTitle = "Análisis de PowerPoint",
+        imageTitle = "Análisis de Imagen y OCR",
+        chatTitle = "Chatear con Archivos",
+        compareTitle = "Comparar Archivos",
+        libraryTitle = "Biblioteca de Archivos",
+        historyTitle = "Historial y Guardados"
+    )
+    "fr" -> FileAnalysisStudioStrings(
+        studioTitle = "Studio d'Analyse de Fichiers",
+        uploadTitle = "Téléverser un Fichier",
+        documentTitle = "Analyse de Documents",
+        pdfTitle = "Analyse PDF",
+        spreadsheetTitle = "Analyse Excel & CSV",
+        presentationTitle = "Analyse PowerPoint",
+        imageTitle = "Analyse d'Image & OCR",
+        chatTitle = "Discuter avec les Fichiers",
+        compareTitle = "Comparer des Fichiers",
+        libraryTitle = "Bibliothèque de Fichiers",
+        historyTitle = "Historique & Sauvegardes"
+    )
+    else -> FileAnalysisStudioStrings()
+}

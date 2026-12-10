@@ -1,0 +1,434 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user account and synchronized preferences stored per user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User display name (1 to 80 characters)."
+        },
+        "email": {
+          "type": "string",
+          "description": "Primary email address associated with the account."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "HTTPS profile photo URL or empty string."
+        },
+        "appLanguageCode": {
+          "type": "string",
+          "description": "Preferred UI language code (e.g., en, bn, ar)."
+        },
+        "aiResponseLanguageCode": {
+          "type": "string",
+          "description": "Preferred AI response language code or auto."
+        },
+        "themePreference": {
+          "type": "string",
+          "enum": ["dark", "light", "system"],
+          "description": "Preferred UI theme mode."
+        },
+        "subscriptionStatus": {
+          "type": "string",
+          "enum": ["free", "premium_monthly", "premium_6_months"],
+          "description": "Server-managed subscription plan status."
+        },
+        "emailVerified": {
+          "type": "boolean",
+          "description": "Whether the user email address is verified."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable account creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last profile update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "photoUrl",
+        "appLanguageCode",
+        "aiResponseLanguageCode",
+        "themePreference",
+        "subscriptionStatus",
+        "emailVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudConversation": {
+      "title": "CloudConversation",
+      "description": "Per-user AI conversation metadata stored under users/{userId}/conversations/{conversationId}.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Conversation title (1 to 80 characters)."
+        },
+        "lastMessage": {
+          "type": "string",
+          "description": "Preview of the most recent message (0 to 300 characters)."
+        },
+        "messageCount": {
+          "type": "integer",
+          "description": "Total number of messages in the conversation."
+        },
+        "selectedModel": {
+          "type": "string",
+          "description": "Model ID or category used in the conversation."
+        },
+        "selectedProvider": {
+          "type": "string",
+          "description": "Selected AI provider ID (e.g., auto, gemini, openai)."
+        },
+        "language": {
+          "type": "string",
+          "description": "Conversation response language code or auto."
+        },
+        "isPinned": {
+          "type": "boolean",
+          "description": "Whether the conversation is pinned in history."
+        },
+        "isArchived": {
+          "type": "boolean",
+          "description": "Whether the conversation is archived."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable conversation creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last activity server timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "lastMessage",
+        "messageCount",
+        "selectedModel",
+        "selectedProvider",
+        "language",
+        "isPinned",
+        "isArchived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudMessage": {
+      "title": "CloudMessage",
+      "description": "Single message inside users/{userId}/conversations/{conversationId}/messages/{messageId}.",
+      "type": "object",
+      "properties": {
+        "clientMessageId": {
+          "type": "string",
+          "description": "Deterministic client UUID used to prevent duplicate message writes."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant", "system"],
+          "description": "Author role of the message."
+        },
+        "content": {
+          "type": "string",
+          "description": "Message body text (1 to 32000 characters)."
+        },
+        "model": {
+          "type": "string",
+          "description": "Model name or category label."
+        },
+        "attachments": {
+          "type": "array",
+          "description": "Attachment metadata entries (name, mimeType, sizeBytes).",
+          "items": {
+            "type": "object"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": ["sent", "pending", "failed", "stopped"],
+          "description": "Delivery or generation status."
+        },
+        "isDemoResponse": {
+          "type": "boolean",
+          "description": "Whether the message was generated locally in Demo Mode."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable message server timestamp."
+        }
+      },
+      "required": [
+        "clientMessageId",
+        "role",
+        "content",
+        "model",
+        "attachments",
+        "status",
+        "isDemoResponse",
+        "timestamp"
+      ]
+    },
+    "CloudImageHistory": {
+      "title": "CloudImageHistory",
+      "description": "Metadata for generated, analyzed, or edited images under users/{userId}/images/{imageId}. Never stores large raw binary blobs.",
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "description": "Prompt or editing instruction (1 to 2000 characters)."
+        },
+        "provider": {
+          "type": "string",
+          "description": "AI provider identifier."
+        },
+        "model": {
+          "type": "string",
+          "description": "AI model identifier."
+        },
+        "storageRef": {
+          "type": "string",
+          "description": "Backend/local storage reference URI (max 500 chars; no inline binary data)."
+        },
+        "imageType": {
+          "type": "string",
+          "enum": ["generate", "analyze", "edit", "image_to_image"],
+          "description": "Operation type."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "description": "Requested aspect ratio or empty string."
+        },
+        "style": {
+          "type": "string",
+          "description": "Requested style or empty string."
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Image MIME type."
+        },
+        "isFavorite": {
+          "type": "boolean",
+          "description": "Whether the item is starred/favorited."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation server timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last metadata update server timestamp."
+        }
+      },
+      "required": [
+        "prompt",
+        "provider",
+        "model",
+        "storageRef",
+        "imageType",
+        "aspectRatio",
+        "style",
+        "mimeType",
+        "isFavorite",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudVideoProject": {
+      "title": "CloudVideoProject",
+      "description": "Metadata and media reference structure for AI Video Studio projects stored under users/{userId}/videoProjects/{projectId}. Never stores large raw video files.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the project owner."
+        },
+        "title": {
+          "type": "string",
+          "description": "Project title (1 to 120 characters)."
+        },
+        "projectType": {
+          "type": "string",
+          "enum": ["text_to_video", "image_to_video", "script_to_video", "video_editor", "photo_slideshow", "ai_video_assistant"],
+          "description": "Creation workflow type."
+        },
+        "thumbnailUri": {
+          "type": "string",
+          "description": "Storage reference URI for thumbnail image (max 500 chars)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1", "4:5", "21:9"],
+          "description": "Target video aspect ratio."
+        },
+        "projectStatus": {
+          "type": "string",
+          "enum": ["draft", "processing", "completed", "failed"],
+          "description": "Current project workflow state."
+        },
+        "videoClips": {
+          "type": "array",
+          "description": "Lightweight storage references and trim metadata for video clips.",
+          "items": { "type": "object" }
+        },
+        "imageClips": {
+          "type": "array",
+          "description": "Lightweight storage references for image slides/clips.",
+          "items": { "type": "object" }
+        },
+        "audioTracks": {
+          "type": "array",
+          "description": "Audio track references and mix settings.",
+          "items": { "type": "object" }
+        },
+        "textLayers": {
+          "type": "array",
+          "description": "Timeline text overlay descriptors.",
+          "items": { "type": "object" }
+        },
+        "transitions": {
+          "type": "array",
+          "description": "Clip transition specs.",
+          "items": { "type": "object" }
+        },
+        "effects": {
+          "type": "array",
+          "description": "Visual effect specs.",
+          "items": { "type": "object" }
+        },
+        "exportSettings": {
+          "type": "object",
+          "description": "Export resolution, FPS, and container format."
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Total timeline duration in milliseconds."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last modified timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "projectType",
+        "thumbnailUri",
+        "aspectRatio",
+        "projectStatus",
+        "videoClips",
+        "imageClips",
+        "audioTracks",
+        "textLayers",
+        "transitions",
+        "effects",
+        "exportSettings",
+        "duration",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudVideoGeneration": {
+      "title": "CloudVideoGeneration",
+      "description": "Metadata and bounded storage references for AI video generation clips/jobs under users/{userId}/videoGenerations/{generationId}.",
+      "type": "object",
+      "properties": {
+        "generationId": { "type": "string" },
+        "userId": { "type": "string" },
+        "projectId": { "type": "string" },
+        "provider": { "type": "string" },
+        "model": { "type": "string" },
+        "generationType": {
+          "type": "string",
+          "enum": ["text_to_video", "image_to_video", "storyboard"]
+        },
+        "prompt": { "type": "string" },
+        "sourceImage": { "type": "string" },
+        "generatedVideoUri": { "type": "string" },
+        "thumbnailUri": { "type": "string" },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "16:9", "1:1", "4:5", "21:9"]
+        },
+        "duration": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "queued", "submitting", "processing", "completed", "failed", "cancelled"]
+        },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "generationId", "userId", "projectId", "provider", "model",
+        "generationType", "prompt", "sourceImage", "generatedVideoUri",
+        "thumbnailUri", "aspectRatio", "duration", "status", "isDemo",
+        "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user account and preference profile owned strictly by the authenticated user."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": {
+        "$ref": "#/entities/CloudConversation"
+      },
+      "description": "User-owned conversation metadata documents."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": {
+        "$ref": "#/entities/CloudMessage"
+      },
+      "description": "User-owned chat messages inside a conversation."
+    },
+    "/users/{userId}/images/{imageId}": {
+      "schema": {
+        "$ref": "#/entities/CloudImageHistory"
+      },
+      "description": "User-owned AI Image Studio metadata history records."
+    },
+    "/users/{userId}/videoProjects/{projectId}": {
+      "schema": {
+        "$ref": "#/entities/CloudVideoProject"
+      },
+      "description": "User-owned AI Video Studio project metadata and storage references."
+    },
+    "/users/{userId}/videoGenerations/{generationId}": {
+      "schema": {
+        "$ref": "#/entities/CloudVideoGeneration"
+      },
+      "description": "User-owned AI Video Generation metadata and bounded storage references."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "code": "ru",
+  "nativeName": "Русский",
+  "englishName": "Russian",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 20,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Язык и регион",
+    "settings.title": "Настройки",
+    "settings.app_language": "Язык интерфейса",
+    "settings.fallback_language": "Резервный язык",
+    "language.picker_title": "Выбрать язык"
+  }
+}

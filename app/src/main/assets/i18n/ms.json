@@ -1,0 +1,17 @@
+{
+  "code": "ms",
+  "nativeName": "Bahasa Melayu",
+  "englishName": "Malay",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 20,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Bahasa & Wilayah",
+    "settings.title": "Tetapan",
+    "settings.app_language": "Bahasa Aplikasi",
+    "settings.fallback_language": "Bahasa Sandaran",
+    "language.picker_title": "Pilih Bahasa"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "code": "ko",
+  "nativeName": "한국어",
+  "englishName": "Korean",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 22,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "언어 및 지역",
+    "settings.title": "설정",
+    "settings.app_language": "앱 인터페이스 언어",
+    "settings.fallback_language": "대체 언어",
+    "language.picker_title": "언어 선택"
+  }
+}

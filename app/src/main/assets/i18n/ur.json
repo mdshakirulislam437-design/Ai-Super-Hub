@@ -1,0 +1,19 @@
+{
+  "code": "ur",
+  "nativeName": "اردو",
+  "englishName": "Urdu",
+  "isRtl": true,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 38,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "زبان اور علاقہ",
+    "settings.title": "سیٹنگز",
+    "settings.language_section": "زبان اور علاقہ",
+    "settings.app_language": "ایپ کی زبان",
+    "settings.fallback_language": "متبادل زبان",
+    "settings.ai_language": "AI جواب کی زبان",
+    "language.picker_title": "زبان منتخب کریں"
+  }
+}

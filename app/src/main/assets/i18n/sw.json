@@ -1,0 +1,17 @@
+{
+  "code": "sw",
+  "nativeName": "Kiswahili",
+  "englishName": "Swahili",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 18,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Lugha na Eneo",
+    "settings.title": "Mipangilio",
+    "settings.app_language": "Lugha ya Programu",
+    "settings.fallback_language": "Lugha Mbadala",
+    "language.picker_title": "Chagua Lugha"
+  }
+}

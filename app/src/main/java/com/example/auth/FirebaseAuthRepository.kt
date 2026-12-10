@@ -1,0 +1,313 @@
+package com.example.auth
+
+import android.content.Context
+import android.net.Uri
+import android.util.Log
+import androidx.credentials.ClearCredentialStateRequest
+import androidx.credentials.CredentialManager
+import androidx.credentials.CustomCredential
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
+import androidx.credentials.exceptions.NoCredentialException
+import com.example.R
+import com.example.model.AuthUserSnapshot
+import com.example.network.BackendAuthProvider
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.Firebase
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
+import com.google.firebase.auth.auth
+import com.google.firebase.auth.userProfileChangeRequest
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.withContext
+
+/**
+ * Provides the active Firebase ID token as a Bearer token for backend API requests.
+ * Never logs or persists raw ID tokens.
+ */
+class FirebaseBackendAuthProvider(
+    private val injectedAuth: FirebaseAuth? = null
+) : BackendAuthProvider {
+    private val auth: FirebaseAuth?
+        get() = injectedAuth ?: runCatching { Firebase.auth }.getOrNull()
+
+    override suspend fun getAccessToken(): String? {
+        val user = auth?.currentUser ?: return null
+        return runCatching { user.getIdToken(false).awaitResult().token }.getOrNull()
+    }
+}
+
+class FirebaseAuthRepository(
+    private val injectedAuth: FirebaseAuth? = null
+) {
+    private val auth: FirebaseAuth?
+        get() = injectedAuth ?: runCatching { Firebase.auth }.getOrNull()
+
+    private fun requireAuth(): FirebaseAuth =
+        auth ?: throw IllegalStateException("Firebase Authentication is not initialized.")
+
+    fun currentUserSnapshot(): AuthUserSnapshot? = auth?.currentUser?.toSnapshot()
+
+    fun observeAuthState(): Flow<AuthUserSnapshot?> = callbackFlow {
+        val firebaseAuth = auth
+        if (firebaseAuth == null) {
+            trySend(null)
+            close()
+            return@callbackFlow
+        }
+        val listener = FirebaseAuth.AuthStateListener { updatedAuth ->
+            trySend(updatedAuth.currentUser?.toSnapshot())
+        }
+        trySend(firebaseAuth.currentUser?.toSnapshot())
+        firebaseAuth.addAuthStateListener(listener)
+        awaitClose { firebaseAuth.removeAuthStateListener(listener) }
+    }
+
+    suspend fun getFreshIdToken(forceRefresh: Boolean = false): String? {
+        val user = auth?.currentUser ?: return null
+        return runCatching { user.getIdToken(forceRefresh).awaitResult().token }.getOrNull()
+    }
+
+    suspend fun signInWithGoogle(activityContext: Context): Result<AuthUserSnapshot> {
+        return try {
+            val serverClientId = activityContext.getString(R.string.default_web_client_id)
+            val option = GetSignInWithGoogleOption.Builder(serverClientId).build()
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(option)
+                .build()
+
+            val credentialManager = CredentialManager.create(activityContext)
+            val result = credentialManager.getCredential(
+                context = activityContext,
+                request = request
+            )
+            val googleCredential = extractGoogleCredential(result.credential)
+                ?: return Result.failure(IllegalStateException("Google Sign-In did not return an ID token."))
+
+            val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
+            val authResult = requireAuth().signInWithCredential(firebaseCredential).awaitResult()
+            val user = authResult.user
+                ?: return Result.failure(IllegalStateException("Firebase sign-in returned no user."))
+            Result.success(user.toSnapshot())
+        } catch (e: GetCredentialCancellationException) {
+            Log.w(TAG, "Interactive Google Sign-In cancelled or credential flow rejected", e)
+            Result.failure(GoogleSignInCancelledException())
+        } catch (e: NoCredentialException) {
+            Log.w(TAG, "No Google credentials available on device", e)
+            Result.failure(
+                IllegalStateException("No Google account is signed in on this device.")
+            )
+        } catch (e: GetCredentialException) {
+            Log.w(TAG, "Credential Manager error during Google Sign-In: ${e.type}", e)
+            Result.failure(
+                IllegalStateException("Google Sign-In could not be completed. Please try again.")
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun trySilentGoogleSignIn(activityContext: Context): AuthUserSnapshot? {
+        val firebaseAuth = auth ?: return null
+        if (firebaseAuth.currentUser != null) return firebaseAuth.currentUser?.toSnapshot()
+        return try {
+            val serverClientId = activityContext.getString(R.string.default_web_client_id)
+            val googleIdOption = GetGoogleIdOption.Builder()
+                .setFilterByAuthorizedAccounts(true)
+                .setAutoSelectEnabled(true)
+                .setServerClientId(serverClientId)
+                .build()
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(googleIdOption)
+                .build()
+            val credentialManager = CredentialManager.create(activityContext)
+            val result = credentialManager.getCredential(
+                context = activityContext,
+                request = request
+            )
+            val googleCredential = extractGoogleCredential(result.credential) ?: return null
+            val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
+            firebaseAuth.signInWithCredential(firebaseCredential).awaitResult().user?.toSnapshot()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    suspend fun reauthenticateWithGoogle(activityContext: Context): Result<Unit> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("No active user session."))
+        return try {
+            val serverClientId = activityContext.getString(R.string.default_web_client_id)
+            val option = GetSignInWithGoogleOption.Builder(serverClientId).build()
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(option)
+                .build()
+            val credentialManager = CredentialManager.create(activityContext)
+            val result = credentialManager.getCredential(
+                context = activityContext,
+                request = request
+            )
+            val googleCredential = extractGoogleCredential(result.credential)
+                ?: return Result.failure(IllegalStateException("Could not verify Google credentials."))
+            val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
+            currentUser.reauthenticate(firebaseCredential).awaitResult()
+            Result.success(Unit)
+        } catch (e: GetCredentialCancellationException) {
+            Log.w(TAG, "Re-authentication cancelled", e)
+            Result.failure(GoogleSignInCancelledException())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updateDisplayName(displayName: String): Result<Unit> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("You are not signed in."))
+        return try {
+            val request = userProfileChangeRequest {
+                this.displayName = displayName.trim().take(80)
+            }
+            currentUser.updateProfile(request).awaitResult()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun updatePhotoUrl(photoUrl: String): Result<Unit> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("You are not signed in."))
+        return try {
+            val trimmed = photoUrl.trim()
+            val request = userProfileChangeRequest {
+                photoUri = if (trimmed.isEmpty()) null else Uri.parse(trimmed)
+            }
+            currentUser.updateProfile(request).awaitResult()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun sendEmailVerification(): Result<Unit> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("Please sign in first."))
+        if (currentUser.isEmailVerified) {
+            return Result.success(Unit)
+        }
+        return try {
+            currentUser.sendEmailVerification().awaitResult()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun refreshEmailVerificationStatus(): Result<Boolean> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("Please sign in first."))
+        return try {
+            currentUser.reload().awaitResult()
+            Result.success(auth?.currentUser?.isEmailVerified == true)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun sendPasswordResetEmail(email: String): Result<Unit> {
+        val firebaseAuth = auth ?: return Result.failure(IllegalStateException("Firebase Authentication is not initialized."))
+        return try {
+            firebaseAuth.sendPasswordResetEmail(email.trim()).awaitResult()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun signOut(context: Context) {
+        withContext(NonCancellable) {
+            runCatching {
+                CredentialManager.create(context).clearCredentialState(ClearCredentialStateRequest())
+            }
+            auth?.signOut()
+        }
+    }
+
+    suspend fun deleteAccount(
+        activityContext: Context,
+        profileRepository: UserProfileRepository
+    ): Result<Unit> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("No active user session."))
+        val uid = currentUser.uid
+        return try {
+            // Delete user profile document while auth credentials are still valid
+            profileRepository.deleteProfile(uid).getOrThrow()
+            currentUser.delete().awaitResult()
+            withContext(NonCancellable) {
+                runCatching {
+                    CredentialManager.create(activityContext)
+                        .clearCredentialState(ClearCredentialStateRequest())
+                }
+            }
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    private fun extractGoogleCredential(credential: androidx.credentials.Credential): GoogleIdTokenCredential? {
+        if (credential is CustomCredential &&
+            credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+        ) {
+            return runCatching { GoogleIdTokenCredential.createFrom(credential.data) }.getOrNull()
+        }
+        return null
+    }
+
+    private fun FirebaseUser.toSnapshot(): AuthUserSnapshot {
+        return AuthUserSnapshot(
+            uid = uid,
+            displayName = displayName?.takeIf { it.isNotBlank() }
+                ?: email?.substringBefore('@')
+                ?: "AI Super Hub User",
+            email = email.orEmpty(),
+            photoUrl = photoUrl?.toString().orEmpty(),
+            emailVerified = isEmailVerified,
+            providerIds = providerData.map { it.providerId },
+            createdAtMillis = metadata?.creationTimestamp,
+            phoneNumber = phoneNumber.orEmpty()
+        )
+    }
+
+    companion object {
+        private const val TAG = "FirebaseAuthRepo"
+    }
+}
+
+class GoogleSignInCancelledException :
+    Exception("Sign-in was cancelled. Please select an account to continue.")

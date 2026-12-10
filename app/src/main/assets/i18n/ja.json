@@ -1,0 +1,17 @@
+{
+  "code": "ja",
+  "nativeName": "日本語",
+  "englishName": "Japanese",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 22,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "言語と地域",
+    "settings.title": "設定",
+    "settings.app_language": "アプリの言語",
+    "settings.fallback_language": "フォールバック言語",
+    "language.picker_title": "言語を選択"
+  }
+}

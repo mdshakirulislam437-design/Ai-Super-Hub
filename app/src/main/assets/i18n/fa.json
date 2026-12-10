@@ -1,0 +1,19 @@
+{
+  "code": "fa",
+  "nativeName": "فارسی",
+  "englishName": "Persian",
+  "isRtl": true,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 32,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "زبان و منطقه",
+    "settings.title": "تنظیمات",
+    "settings.language_section": "زبان و منطقه",
+    "settings.app_language": "زبان رابط برنامه",
+    "settings.fallback_language": "زبان جایگزین",
+    "settings.ai_language": "زبان پاسخ هوش مصنوعی",
+    "language.picker_title": "انتخاب زبان"
+  }
+}

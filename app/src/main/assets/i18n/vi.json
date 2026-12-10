@@ -1,0 +1,17 @@
+{
+  "code": "vi",
+  "nativeName": "Tiếng Việt",
+  "englishName": "Vietnamese",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 18,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Ngôn ngữ & Khu vực",
+    "settings.title": "Cài đặt",
+    "settings.app_language": "Ngôn ngữ ứng dụng",
+    "settings.fallback_language": "Ngôn ngữ dự phòng",
+    "language.picker_title": "Chọn ngôn ngữ"
+  }
+}

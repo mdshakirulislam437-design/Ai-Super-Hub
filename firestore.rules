@@ -1,0 +1,360 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedUserFields(data) {
+      return data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'photoUrl',
+        'appLanguageCode',
+        'aiResponseLanguageCode',
+        'themePreference',
+        'subscriptionStatus',
+        'emailVerified',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidUserProfile(data, userId) {
+      return hasOnlyAllowedUserFields(data) &&
+        data.uid is string && data.uid == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.email is string && data.email.size() <= 160 &&
+        data.photoUrl is string && data.photoUrl.size() <= 500 &&
+        data.appLanguageCode is string && data.appLanguageCode.size() >= 2 && data.appLanguageCode.size() <= 12 &&
+        data.aiResponseLanguageCode is string && data.aiResponseLanguageCode.size() >= 2 && data.aiResponseLanguageCode.size() <= 12 &&
+        data.themePreference in ['dark', 'light', 'system'] &&
+        data.subscriptionStatus in ['free', 'basic', 'premium', 'premium_monthly', 'premium_6_months'] &&
+        data.emailVerified is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function hasOnlyAllowedConversationFields(data) {
+      return data.keys().hasOnly([
+        'title',
+        'lastMessage',
+        'messageCount',
+        'selectedModel',
+        'selectedProvider',
+        'language',
+        'isPinned',
+        'isArchived',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidConversation(data) {
+      return hasOnlyAllowedConversationFields(data) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.lastMessage is string && data.lastMessage.size() <= 300 &&
+        data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 100000 &&
+        data.selectedModel is string && data.selectedModel.size() >= 1 && data.selectedModel.size() <= 60 &&
+        data.selectedProvider is string && data.selectedProvider.size() >= 1 && data.selectedProvider.size() <= 40 &&
+        data.language is string && data.language.size() >= 1 && data.language.size() <= 16 &&
+        data.isPinned is bool &&
+        data.isArchived is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function hasOnlyAllowedMessageFields(data) {
+      return data.keys().hasOnly([
+        'clientMessageId',
+        'role',
+        'content',
+        'model',
+        'attachments',
+        'status',
+        'isDemoResponse',
+        'timestamp'
+      ]);
+    }
+
+    function isValidMessage(data) {
+      return hasOnlyAllowedMessageFields(data) &&
+        data.clientMessageId is string && data.clientMessageId.size() >= 1 && data.clientMessageId.size() <= 80 &&
+        data.role in ['user', 'assistant', 'system'] &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 32000 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 80 &&
+        data.attachments is list && data.attachments.size() <= 10 &&
+        data.status in ['sent', 'pending', 'failed', 'stopped'] &&
+        data.isDemoResponse is bool &&
+        data.timestamp is timestamp && data.timestamp <= request.time;
+    }
+
+    function hasOnlyAllowedImageFields(data) {
+      return data.keys().hasOnly([
+        'prompt',
+        'provider',
+        'model',
+        'storageRef',
+        'imageType',
+        'aspectRatio',
+        'style',
+        'mimeType',
+        'isFavorite',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidImageHistoryItem(data) {
+      return hasOnlyAllowedImageFields(data) &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 2000 &&
+        data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 40 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
+        data.storageRef is string && data.storageRef.size() <= 500 &&
+        data.imageType in ['generate', 'analyze', 'edit', 'image_to_image'] &&
+        data.aspectRatio is string && data.aspectRatio.size() <= 30 &&
+        data.style is string && data.style.size() <= 40 &&
+        data.mimeType is string && data.mimeType.size() <= 40 &&
+        data.isFavorite is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function hasOnlyAllowedVideoProjectFields(data) {
+      return data.keys().hasOnly([
+        'ownerId',
+        'title',
+        'projectType',
+        'createdAt',
+        'updatedAt',
+        'thumbnailUri',
+        'aspectRatio',
+        'projectStatus',
+        'videoClips',
+        'imageClips',
+        'audioTracks',
+        'textLayers',
+        'transitions',
+        'effects',
+        'exportSettings',
+        'duration'
+      ]);
+    }
+
+    function isValidVideoProject(data, userId) {
+      return hasOnlyAllowedVideoProjectFields(data) &&
+        data.ownerId is string && data.ownerId == userId &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.projectType in [
+          'text_to_video',
+          'image_to_video',
+          'script_to_video',
+          'video_editor',
+          'photo_slideshow',
+          'ai_video_assistant'
+        ] &&
+        data.thumbnailUri is string && data.thumbnailUri.size() <= 500 &&
+        data.aspectRatio in ['9:16', '16:9', '1:1', '4:5', '21:9'] &&
+        data.projectStatus in ['draft', 'processing', 'completed', 'failed'] &&
+        data.videoClips is list && data.videoClips.size() <= 30 &&
+        data.imageClips is list && data.imageClips.size() <= 50 &&
+        data.audioTracks is list && data.audioTracks.size() <= 15 &&
+        data.textLayers is list && data.textLayers.size() <= 50 &&
+        data.transitions is list && data.transitions.size() <= 30 &&
+        data.effects is list && data.effects.size() <= 30 &&
+        data.exportSettings is map &&
+        data.duration is int && data.duration >= 0 && data.duration <= 86400000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function hasOnlyAllowedVideoGenerationFields(data) {
+      return data.keys().hasOnly([
+        'generationId',
+        'userId',
+        'projectId',
+        'provider',
+        'model',
+        'generationType',
+        'prompt',
+        'sourceImage',
+        'generatedVideoUri',
+        'thumbnailUri',
+        'aspectRatio',
+        'duration',
+        'status',
+        'isDemo',
+        'createdAt',
+        'updatedAt'
+      ]);
+    }
+
+    function isValidVideoGeneration(data, userId, generationId) {
+      return hasOnlyAllowedVideoGenerationFields(data) &&
+        data.generationId is string && data.generationId == generationId &&
+        data.userId is string && data.userId == userId &&
+        data.projectId is string && data.projectId.size() <= 128 &&
+        data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 40 &&
+        data.model is string && data.model.size() >= 1 && data.model.size() <= 100 &&
+        data.generationType in ['text_to_video', 'image_to_video', 'storyboard'] &&
+        data.prompt is string && data.prompt.size() >= 1 && data.prompt.size() <= 4000 &&
+        data.sourceImage is string && data.sourceImage.size() <= 500 &&
+        data.generatedVideoUri is string && data.generatedVideoUri.size() <= 500 &&
+        data.thumbnailUri is string && data.thumbnailUri.size() <= 500 &&
+        data.aspectRatio in ['9:16', '16:9', '1:1', '4:5', '21:9'] &&
+        data.duration is int && data.duration >= 0 && data.duration <= 3600 &&
+        data.status in ['draft', 'queued', 'submitting', 'processing', 'completed', 'failed', 'cancelled'] &&
+        data.isDemo is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidUserProfile(request.resource.data, userId) &&
+        request.resource.data.subscriptionStatus == 'free';
+      allow update: if isOwner(userId) &&
+        isValidUserProfile(request.resource.data, userId) &&
+        request.resource.data.uid == resource.data.uid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.subscriptionStatus == resource.data.subscriptionStatus;
+      allow delete: if isOwner(userId);
+
+      match /conversations/{conversationId} {
+        allow get, list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidConversation(request.resource.data);
+        allow update: if isOwner(userId) &&
+          isValidConversation(request.resource.data) &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId);
+
+        match /messages/{messageId} {
+          allow get, list: if isOwner(userId);
+          allow create: if isOwner(userId) && isValidMessage(request.resource.data);
+          allow update: if isOwner(userId) &&
+            isValidMessage(request.resource.data) &&
+            request.resource.data.timestamp == resource.data.timestamp &&
+            request.resource.data.role == resource.data.role &&
+            request.resource.data.clientMessageId == resource.data.clientMessageId;
+          allow delete: if isOwner(userId);
+        }
+      }
+
+      match /images/{imageId} {
+        allow get: if isOwner(userId) && imageId.size() <= 128 && imageId.matches('^[a-zA-Z0-9_\\-]+$');
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          imageId.size() <= 128 && imageId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          request.resource.data.keys().hasAll([
+            'prompt', 'provider', 'model', 'storageRef', 'imageType',
+            'aspectRatio', 'style', 'mimeType', 'isFavorite', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidImageHistoryItem(request.resource.data);
+        allow update: if isOwner(userId) &&
+          imageId.size() <= 128 && imageId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          isValidImageHistoryItem(request.resource.data) &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['isFavorite', 'updatedAt', 'storageRef']);
+        allow delete: if isOwner(userId) && imageId.size() <= 128 && imageId.matches('^[a-zA-Z0-9_\\-]+$');
+      }
+
+      match /videoProjects/{projectId} {
+        allow get: if isOwner(userId) && projectId.size() <= 128 && projectId.matches('^[a-zA-Z0-9_\\-]+$');
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          projectId.size() <= 128 && projectId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          request.resource.data.keys().hasAll([
+            'ownerId', 'title', 'projectType', 'createdAt', 'updatedAt',
+            'thumbnailUri', 'aspectRatio', 'projectStatus',
+            'videoClips', 'imageClips', 'audioTracks', 'textLayers',
+            'transitions', 'effects', 'exportSettings', 'duration'
+          ]) &&
+          isValidVideoProject(request.resource.data, userId);
+        allow update: if isOwner(userId) &&
+          projectId.size() <= 128 && projectId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          isValidVideoProject(request.resource.data, userId) &&
+          request.resource.data.ownerId == resource.data.ownerId &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && projectId.size() <= 128 && projectId.matches('^[a-zA-Z0-9_\\-]+$');
+      }
+
+      match /videoGenerations/{generationId} {
+        allow get: if isOwner(userId) && generationId.size() <= 128 && generationId.matches('^[a-zA-Z0-9_\\-]+$');
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          generationId.size() <= 128 && generationId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          request.resource.data.keys().hasAll([
+            'generationId', 'userId', 'projectId', 'provider', 'model',
+            'generationType', 'prompt', 'sourceImage', 'generatedVideoUri',
+            'thumbnailUri', 'aspectRatio', 'duration', 'status', 'isDemo',
+            'createdAt', 'updatedAt'
+          ]) &&
+          isValidVideoGeneration(request.resource.data, userId, generationId);
+        allow update: if isOwner(userId) &&
+          generationId.size() <= 128 && generationId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          isValidVideoGeneration(request.resource.data, userId, generationId) &&
+          request.resource.data.userId == resource.data.userId &&
+          request.resource.data.generationId == resource.data.generationId &&
+          request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if isOwner(userId) && generationId.size() <= 128 && generationId.matches('^[a-zA-Z0-9_\\-]+$');
+      }
+
+      match /files/{fileId} {
+        allow get: if isOwner(userId) && fileId.size() <= 128 && fileId.matches('^[a-zA-Z0-9_\\-]+$');
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          fileId.size() <= 128 && fileId.matches('^[a-zA-Z0-9_\\-]+$') &&
+          request.resource.data.keys().hasOnly([
+            'fileId', 'ownerId', 'fileName', 'serverFileName', 'mimeType', 'sizeBytes', 'scanStatus', 'createdAt'
+          ]) &&
+          request.resource.data.fileId == fileId &&
+          request.resource.data.ownerId == userId &&
+          request.resource.data.fileName is string && request.resource.data.fileName.size() >= 1 && request.resource.data.fileName.size() <= 180 &&
+          !request.resource.data.fileName.matches('(?i).*\\.(exe|bat|cmd|sh|ps1|apk|dll|so|php|phtml|js|mjs|html|htm|svg|jar)$') &&
+          request.resource.data.serverFileName is string && request.resource.data.serverFileName.size() >= 1 && request.resource.data.serverFileName.size() <= 120 &&
+          request.resource.data.mimeType in ['application/pdf', 'text/plain', 'text/csv', 'text/markdown', 'application/json', 'image/png', 'image/jpeg', 'image/webp', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'] &&
+          request.resource.data.sizeBytes is int && request.resource.data.sizeBytes > 0 && request.resource.data.sizeBytes <= 10485760 &&
+          request.resource.data.scanStatus in ['validated', 'clean'] &&
+          request.resource.data.createdAt is timestamp && request.resource.data.createdAt <= request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && fileId.size() <= 128 && fileId.matches('^[a-zA-Z0-9_\\-]+$');
+      }
+    }
+
+    match /admin/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /payments/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /credits/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /subscriptions/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /securityEvents/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /backups/{document=**} {
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

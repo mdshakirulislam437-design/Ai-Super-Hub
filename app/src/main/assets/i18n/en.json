@@ -1,0 +1,25 @@
+{
+  "code": "en",
+  "nativeName": "English",
+  "englishName": "English",
+  "isRtl": false,
+  "status": "reviewed",
+  "reviewed": true,
+  "completionPercent": 100,
+  "version": 1,
+  "strings": {
+    "app.name": "AI Super Hub",
+    "nav.language_settings": "Language & Region",
+    "settings.title": "Settings",
+    "settings.language_section": "Language & Region",
+    "settings.app_language": "App Interface Language",
+    "settings.fallback_language": "Fallback Language",
+    "settings.ai_language": "AI Reply Language",
+    "language.picker_title": "Choose Language",
+    "language.recommended": "Recommended",
+    "language.recently_used": "Recently Used",
+    "language.all_languages": "All Supported Languages",
+    "language.status_reviewed": "Reviewed",
+    "language.status_partial": "Partial · Fallback active"
+  }
+}

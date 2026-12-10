@@ -1,0 +1,19 @@
+{
+  "code": "es",
+  "nativeName": "Español",
+  "englishName": "Spanish",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 40,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Idioma y región",
+    "settings.title": "Ajustes",
+    "settings.language_section": "Idioma y región",
+    "settings.app_language": "Idioma de la aplicación",
+    "settings.fallback_language": "Idioma alternativo",
+    "settings.ai_language": "Idioma de respuesta AI",
+    "language.picker_title": "Elegir idioma"
+  }
+}

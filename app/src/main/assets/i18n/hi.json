@@ -1,0 +1,19 @@
+{
+  "code": "hi",
+  "nativeName": "हिन्दी",
+  "englishName": "Hindi",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 38,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "भाषा और क्षेत्र",
+    "settings.title": "सेटिंग्स",
+    "settings.language_section": "भाषा और क्षेत्र",
+    "settings.app_language": "ऐप इंटरफ़ेस भाषा",
+    "settings.fallback_language": "फ़ॉलबैक भाषा",
+    "settings.ai_language": "AI उत्तर भाषा",
+    "language.picker_title": "भाषा चुनें"
+  }
+}

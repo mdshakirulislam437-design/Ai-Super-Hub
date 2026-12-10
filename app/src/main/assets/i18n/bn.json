@@ -1,0 +1,25 @@
+{
+  "code": "bn",
+  "nativeName": "বাংলা",
+  "englishName": "Bengali",
+  "isRtl": false,
+  "status": "reviewed",
+  "reviewed": true,
+  "completionPercent": 100,
+  "version": 1,
+  "strings": {
+    "app.name": "AI Super Hub",
+    "nav.language_settings": "ভাষা ও অঞ্চল",
+    "settings.title": "সেটিংস",
+    "settings.language_section": "ভাষা ও অঞ্চল",
+    "settings.app_language": "অ্যাপের ভাষা",
+    "settings.fallback_language": "ফলব্যাক ভাষা",
+    "settings.ai_language": "AI উত্তরের ভাষা",
+    "language.picker_title": "ভাষা নির্বাচন করুন",
+    "language.recommended": "প্রস্তাবিত ভাষা",
+    "language.recently_used": "সম্প্রতি ব্যবহৃত",
+    "language.all_languages": "সব সমর্থিত ভাষা",
+    "language.status_reviewed": "পর্যালোচিত",
+    "language.status_partial": "আংশিক · ফলব্যাক সক্রিয়"
+  }
+}

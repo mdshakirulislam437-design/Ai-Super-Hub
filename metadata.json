@@ -1,0 +1,6 @@
+{
+  "name": "AI Super Hub",
+  "description": "Unified multilingual mobile AI workspace for chat, image, video, voice, music, research, coding, translation, and document analysis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

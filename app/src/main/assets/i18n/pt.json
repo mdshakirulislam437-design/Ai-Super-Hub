@@ -1,0 +1,17 @@
+{
+  "code": "pt",
+  "nativeName": "Português",
+  "englishName": "Portuguese",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 20,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Idioma e região",
+    "settings.title": "Configurações",
+    "settings.app_language": "Idioma do aplicativo",
+    "settings.fallback_language": "Idioma alternativo",
+    "language.picker_title": "Escolher idioma"
+  }
+}

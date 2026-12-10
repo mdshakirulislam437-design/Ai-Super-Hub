@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <files-path
+        name="image_studio"
+        path="image_studio/" />
+    <files-path
+        name="video_studio"
+        path="video_studio/" />
+    <files-path
+        name="research_reports"
+        path="research_reports/" />
+    <files-path
+        name="translation_exports"
+        path="translation_exports/" />
+    <files-path
+        name="file_analysis_exports"
+        path="file_analysis_exports/" />
+    <files-path
+        name="voice_studio"
+        path="voice_studio/" />
+    <files-path
+        name="audio_studio"
+        path="audio_studio/" />
+    <files-path
+        name="exported_music"
+        path="exported_music/" />
+    <files-path
+        name="writing_exports"
+        path="writing_exports/" />
+    <cache-path
+        name="captures"
+        path="captures/" />
+</paths>

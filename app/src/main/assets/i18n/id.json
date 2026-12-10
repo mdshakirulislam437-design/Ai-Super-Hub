@@ -1,0 +1,17 @@
+{
+  "code": "id",
+  "nativeName": "Bahasa Indonesia",
+  "englishName": "Indonesian",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 20,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Bahasa & Wilayah",
+    "settings.title": "Pengaturan",
+    "settings.app_language": "Bahasa Aplikasi",
+    "settings.fallback_language": "Bahasa Cadangan",
+    "language.picker_title": "Pilih Bahasa"
+  }
+}

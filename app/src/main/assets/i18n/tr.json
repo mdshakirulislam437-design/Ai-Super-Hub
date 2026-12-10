@@ -1,0 +1,17 @@
+{
+  "code": "tr",
+  "nativeName": "Türkçe",
+  "englishName": "Turkish",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 20,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "Dil ve Bölge",
+    "settings.title": "Ayarlar",
+    "settings.app_language": "Uygulama Dili",
+    "settings.fallback_language": "Yedek Dil",
+    "language.picker_title": "Dil Seçin"
+  }
+}

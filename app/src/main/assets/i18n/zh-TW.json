@@ -1,0 +1,17 @@
+{
+  "code": "zh-TW",
+  "nativeName": "繁體中文",
+  "englishName": "Chinese (Traditional)",
+  "isRtl": false,
+  "status": "partial",
+  "reviewed": false,
+  "completionPercent": 24,
+  "version": 1,
+  "strings": {
+    "nav.language_settings": "語言與地區",
+    "settings.title": "設定",
+    "settings.app_language": "應用程式介面語言",
+    "settings.fallback_language": "備援語言",
+    "language.picker_title": "選擇語言"
+  }
+}
