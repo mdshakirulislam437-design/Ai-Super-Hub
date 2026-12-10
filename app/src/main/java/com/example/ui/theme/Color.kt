@@ -7,6 +7,7 @@ val EmeraldPrimary = Color(0xFF10A37F)
 val EmeraldPrimaryDark = Color(0xFF19C37D)
 val EmeraldContainerDark = Color(0xFF12362C)
 val EmeraldContainerLight = Color(0xFFDDF5ED)
+val BrandNavyBackground = Color(0xFF00032E)
 
 // Dark Mode Surfaces (ChatGPT-inspired Charcoal / Obsidian)
 val DarkBackground = Color(0xFF0E0F12)

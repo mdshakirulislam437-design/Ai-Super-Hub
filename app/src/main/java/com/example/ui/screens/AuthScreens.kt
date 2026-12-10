@@ -77,6 +77,8 @@ import com.example.auth.AuthValidators
 import com.example.data.LanguageData
 import com.example.model.AuthActionState
 import com.example.model.ThemeMode
+import com.example.ui.components.OfficialBrandLogo
+import com.example.ui.theme.BrandNavyBackground
 import com.example.ui.theme.LocalAppStrings
 
 @Composable
@@ -84,27 +86,15 @@ fun AuthLoadingScreen(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background),
+            .background(BrandNavyBackground)
+            .testTag("splash_screen_container"),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.AutoAwesome,
-                    contentDescription = stringResource(R.string.cd_app_logo),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.5.dp)
-        }
+        OfficialBrandLogo(
+            size = 136.dp,
+            contentDescription = stringResource(R.string.cd_app_logo),
+            modifier = Modifier.testTag("splash_screen_logo")
+        )
     }
 }
 
@@ -312,20 +302,10 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            Box(
-                modifier = Modifier
-                    .size(56.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Outlined.AutoAwesome,
-                    contentDescription = stringResource(R.string.cd_app_logo),
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp)
-                )
-            }
+            OfficialBrandLogo(
+                size = 64.dp,
+                contentDescription = stringResource(R.string.cd_app_logo)
+            )
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -604,6 +584,12 @@ fun CreateAccountScreen(
             )
 
             Spacer(modifier = Modifier.height(12.dp))
+
+            OfficialBrandLogo(
+                size = 56.dp,
+                contentDescription = stringResource(R.string.cd_app_logo)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
                 text = authStrings.createAccountButton,

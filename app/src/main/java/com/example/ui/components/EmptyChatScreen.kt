@@ -37,10 +37,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.model.AppRoute
 import com.example.model.Conversation
 import com.example.ui.theme.LocalAppStrings
@@ -97,20 +99,11 @@ fun EmptyChatScreen(
             .fillMaxSize()
             .padding(horizontal = 24.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(54.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.AutoAwesome,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp)
-            )
-        }
+        OfficialBrandLogo(
+            size = 72.dp,
+            contentDescription = stringResource(R.string.cd_app_logo),
+            modifier = Modifier.testTag("home_brand_logo")
+        )
 
         Spacer(modifier = Modifier.height(20.dp))
 

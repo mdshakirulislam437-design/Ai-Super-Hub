@@ -61,8 +61,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
+import com.example.R
 import com.example.ai.LanguageDetector
 import com.example.data.LanguageData
 import com.example.data.ModelsAndPlansData
@@ -71,6 +75,7 @@ import com.example.model.AppSettings
 import com.example.model.SubscriptionPlan
 import com.example.model.SubscriptionTier
 import com.example.model.ThemeMode
+import com.example.ui.components.OfficialBrandLogo
 import kotlin.math.roundToInt
 
 @Composable
@@ -336,9 +341,37 @@ fun SettingsScreen(
     if (showAboutDialog) {
         AlertDialog(
             onDismissRequest = { showAboutDialog = false },
-            title = { Text("AI Super Hub") },
+            icon = {
+                OfficialBrandLogo(
+                    size = 64.dp,
+                    contentDescription = stringResource(R.string.cd_app_logo),
+                    modifier = Modifier.testTag("about_brand_logo")
+                )
+            },
+            title = {
+                Text(
+                    text = "AI Super Hub",
+                    textAlign = TextAlign.Center
+                )
+            },
             text = {
-                Text(strings.demoDisclaimer)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Version ${BuildConfig.VERSION_NAME}",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = strings.demoDisclaimer,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                }
             },
             confirmButton = {
                 TextButton(onClick = { showAboutDialog = false }) { Text(strings.cancel) }
@@ -524,13 +557,44 @@ fun SettingsScreen(
                 testTag = "settings_help",
                 onClick = { onNavigate(AppRoute.HELP_SUPPORT) }
             )
-            SettingsNavItem(
-                icon = Icons.Outlined.Info,
-                title = "AI Super Hub",
-                subtitle = "1.0",
-                testTag = "settings_about",
-                onClick = { showAboutDialog = true }
-            )
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f), RoundedCornerShape(16.dp))
+                    .clickable { showAboutDialog = true }
+                    .testTag("settings_about")
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                ) {
+                    OfficialBrandLogo(
+                        size = 28.dp,
+                        contentDescription = stringResource(R.string.cd_app_logo)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "AI Super Hub",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "Version ${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
 
             Spacer(modifier = Modifier.height(24.dp))
         }

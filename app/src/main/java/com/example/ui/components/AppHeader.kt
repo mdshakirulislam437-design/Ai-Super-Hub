@@ -146,20 +146,10 @@ fun AppHeader(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(18.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Outlined.AutoAwesome,
-                                    contentDescription = stringResource(R.string.cd_app_logo),
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                            }
+                            OfficialBrandLogo(
+                                size = 20.dp,
+                                contentDescription = stringResource(R.string.cd_app_logo)
+                            )
                             Spacer(modifier = Modifier.width(7.dp))
                             val modelLabel = selectedModelLabel?.takeIf { it.isNotBlank() } ?: selectedModel.name
                             val pillLabel = if (!selectedProviderName.isNullOrBlank()) {
