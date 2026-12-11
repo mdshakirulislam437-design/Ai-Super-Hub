@@ -388,10 +388,32 @@
         "thumbnailUri", "aspectRatio", "duration", "status", "isDemo",
         "createdAt", "updatedAt"
       ]
+    },
+    "CloudUploadedFile": {
+      "title": "CloudUploadedFile",
+      "description": "Validated uploaded file metadata stored under users/{userId}/files/{fileId}.",
+      "type": "object",
+      "properties": {
+        "fileId": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "fileName": { "type": "string" },
+        "serverFileName": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "sizeBytes": { "type": "integer" },
+        "scanStatus": {
+          "type": "string",
+          "enum": ["validated", "clean"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fileId", "ownerId", "fileName", "serverFileName",
+        "mimeType", "sizeBytes", "scanStatus", "createdAt"
+      ]
     }
   },
   "auth": {
-    "providers": ["google.com"]
+    "providers": ["google.com", "password"]
   },
   "firestore": {
     "/users/{userId}": {
@@ -429,6 +451,12 @@
         "$ref": "#/entities/CloudVideoGeneration"
       },
       "description": "User-owned AI Video Generation metadata and bounded storage references."
+    },
+    "/users/{userId}/files/{fileId}": {
+      "schema": {
+        "$ref": "#/entities/CloudUploadedFile"
+      },
+      "description": "User-owned validated uploaded file metadata records."
     }
   }
 }

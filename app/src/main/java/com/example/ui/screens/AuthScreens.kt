@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.ErrorOutline
@@ -53,6 +54,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -117,8 +119,13 @@ fun AuthFlowHost(
     var showForgotDialog by rememberSaveable { mutableStateOf(false) }
 
     if (showForgotDialog) {
+        LaunchedEffect(actionState) {
+            if (actionState is AuthActionState.Success) {
+                showForgotDialog = false
+            }
+        }
         ForgotPasswordDialog(
-            isLoading = actionState is AuthActionState.Loading,
+            actionState = actionState,
             onDismiss = {
                 onClearError()
                 showForgotDialog = false
@@ -274,7 +281,7 @@ fun LoginScreen(
         focusManager.clearFocus()
         val emailCheck = AuthValidators.validateEmail(email)
         localEmailError = if (emailCheck.isValid) null else emailCheck.errorMessage
-        localPasswordError = if (password.isBlank()) "Please enter your password." else null
+        localPasswordError = if (password.isBlank()) "অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন।" else null
         if (emailCheck.isValid && password.isNotBlank()) {
             onEmailSignIn(email, password)
         }
@@ -331,7 +338,7 @@ fun LoginScreen(
 
             if (!isFirebaseConfigured) {
                 AuthStatusBanner(
-                    message = "Firebase configuration (app/google-services.json) is missing in this build. Google Sign-In and cloud sync are disabled until a valid Firebase configuration is added.",
+                    message = "এই বিল্ডে Firebase কনফিগারেশন (app/google-services.json) অনুপস্থিত। সঠিক Firebase কনফিগারেশন যোগ না করা পর্যন্ত Google Sign-In এবং ক্লাউড লগইন বন্ধ থাকবে।",
                     isWarning = true,
                     bannerTag = "firebase_missing_banner"
                 )
@@ -475,12 +482,24 @@ fun LoginScreen(
                 }
             }
 
-            if (actionState is AuthActionState.Error) {
-                AuthStatusBanner(
-                    message = actionState.message,
-                    isWarning = actionState.requiresManualConsoleSetup
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+            when (actionState) {
+                is AuthActionState.Error -> {
+                    AuthStatusBanner(
+                        message = actionState.message,
+                        isWarning = actionState.requiresManualConsoleSetup
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                is AuthActionState.Success -> {
+                    AuthStatusBanner(
+                        message = actionState.message,
+                        isWarning = false,
+                        isSuccess = true,
+                        bannerTag = "auth_success_banner"
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                else -> Unit
             }
 
             OutlinedButton(
@@ -492,6 +511,14 @@ fun LoginScreen(
                     .height(50.dp)
                     .testTag("email_signin_button")
             ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
                 Text(
                     text = authStrings.signInButton,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
@@ -693,7 +720,7 @@ fun CreateAccountScreen(
                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 isError = passErr != null,
                 supportingText = {
-                    Text(passErr ?: "At least 8 characters with uppercase, lowercase, and number.")
+                    Text(passErr ?: "কমপক্ষে ৮ অক্ষর: বড় হাতের অক্ষর, ছোট হাতের অক্ষর ও সংখ্যা থাকতে হবে।")
                 },
                 singleLine = true,
                 enabled = !isLoading,
@@ -751,12 +778,24 @@ fun CreateAccountScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            if (actionState is AuthActionState.Error) {
-                AuthStatusBanner(
-                    message = actionState.message,
-                    isWarning = actionState.requiresManualConsoleSetup
-                )
-                Spacer(modifier = Modifier.height(12.dp))
+            when (actionState) {
+                is AuthActionState.Error -> {
+                    AuthStatusBanner(
+                        message = actionState.message,
+                        isWarning = actionState.requiresManualConsoleSetup
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                is AuthActionState.Success -> {
+                    AuthStatusBanner(
+                        message = actionState.message,
+                        isWarning = false,
+                        isSuccess = true,
+                        bannerTag = "auth_success_banner"
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                }
+                else -> Unit
             }
 
             Button(
@@ -768,6 +807,14 @@ fun CreateAccountScreen(
                     .height(50.dp)
                     .testTag("register_submit_button")
             ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
                 Text(
                     text = authStrings.createAccountButton,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
@@ -778,7 +825,7 @@ fun CreateAccountScreen(
 
             if (!isFirebaseConfigured) {
                 AuthStatusBanner(
-                    message = "Firebase configuration (app/google-services.json) is missing in this build. Google Sign-In is disabled until Firebase is configured.",
+                    message = "এই বিল্ডে Firebase কনফিগারেশন (app/google-services.json) অনুপস্থিত। সঠিক Firebase কনফিগারেশন যোগ না করা পর্যন্ত Google Sign-In বন্ধ থাকবে।",
                     isWarning = true,
                     bannerTag = "firebase_missing_banner"
                 )
@@ -794,7 +841,15 @@ fun CreateAccountScreen(
                     .height(50.dp)
                     .testTag("register_google_button")
             ) {
-                Icon(Icons.Outlined.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                } else {
+                    Icon(Icons.Outlined.AccountCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(authStrings.continueWithGoogle)
             }
@@ -803,6 +858,7 @@ fun CreateAccountScreen(
 
             TextButton(
                 onClick = onBackToLogin,
+                enabled = !isLoading,
                 modifier = Modifier.testTag("register_back_to_login")
             ) {
                 Text(authStrings.alreadyHaveAccount)
@@ -815,21 +871,22 @@ fun CreateAccountScreen(
 
 @Composable
 fun ForgotPasswordDialog(
-    isLoading: Boolean,
+    actionState: AuthActionState,
     onDismiss: () -> Unit,
     onSendReset: (String) -> Unit
 ) {
     val authStrings = LocalAppStrings.current.auth
     var email by remember { mutableStateOf("") }
     var emailErr by remember { mutableStateOf<String?>(null) }
+    val isLoading = actionState is AuthActionState.Loading
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!isLoading) onDismiss() },
         title = { Text(authStrings.resetPasswordTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Enter your account email address to request a password reset link.",
+                    text = "আপনার অ্যাকাউন্টের ইমেইল ঠিকানা লিখুন। পাসওয়ার্ড রিসেট করার লিংক ইমেইলে পাঠানো হবে।",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -843,6 +900,7 @@ fun ForgotPasswordDialog(
                     isError = emailErr != null,
                     supportingText = emailErr?.let { err -> { Text(err) } },
                     singleLine = true,
+                    enabled = !isLoading,
                     shape = RoundedCornerShape(12.dp),
                     keyboardOptions = KeyboardOptions(
                         keyboardType = KeyboardType.Email,
@@ -852,6 +910,13 @@ fun ForgotPasswordDialog(
                         .fillMaxWidth()
                         .testTag("forgot_email_input")
                 )
+                if (actionState is AuthActionState.Error) {
+                    AuthStatusBanner(
+                        message = actionState.message,
+                        isWarning = actionState.requiresManualConsoleSetup,
+                        bannerTag = "forgot_error_banner"
+                    )
+                }
             }
         },
         confirmButton = {
@@ -861,17 +926,27 @@ fun ForgotPasswordDialog(
                     val res = AuthValidators.validateEmail(email)
                     if (res.isValid) {
                         onSendReset(email)
-                        onDismiss()
                     } else {
                         emailErr = res.errorMessage
                     }
-                }
+                },
+                modifier = Modifier.testTag("forgot_submit_button")
             ) {
+                if (isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
                 Text(authStrings.sendResetLink)
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(
+                enabled = !isLoading,
+                onClick = onDismiss
+            ) {
                 Text(LocalAppStrings.current.cancel)
             }
         }
@@ -916,7 +991,7 @@ fun EmailVerificationBanner(
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Verify $email to protect your AI Super Hub account.",
+                text = "আপনার AI Super Hub অ্যাকাউন্ট সুরক্ষিত রাখতে $email ঠিকানাটি ভেরিফাই করুন।",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -937,22 +1012,23 @@ fun EmailVerificationBanner(
 private fun AuthStatusBanner(
     message: String,
     isWarning: Boolean,
+    isSuccess: Boolean = false,
     bannerTag: String = "auth_status_banner"
 ) {
-    val containerColor = if (isWarning) {
-        MaterialTheme.colorScheme.surfaceVariant
-    } else {
-        MaterialTheme.colorScheme.errorContainer
+    val containerColor = when {
+        isSuccess -> MaterialTheme.colorScheme.primaryContainer
+        isWarning -> MaterialTheme.colorScheme.surfaceVariant
+        else -> MaterialTheme.colorScheme.errorContainer
     }
-    val contentColor = if (isWarning) {
-        MaterialTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onErrorContainer
+    val contentColor = when {
+        isSuccess -> MaterialTheme.colorScheme.onPrimaryContainer
+        isWarning -> MaterialTheme.colorScheme.onSurface
+        else -> MaterialTheme.colorScheme.onErrorContainer
     }
-    val iconColor = if (isWarning) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.error
+    val iconColor = when {
+        isSuccess -> MaterialTheme.colorScheme.primary
+        isWarning -> MaterialTheme.colorScheme.primary
+        else -> MaterialTheme.colorScheme.error
     }
 
     Surface(
@@ -968,7 +1044,11 @@ private fun AuthStatusBanner(
             modifier = Modifier.padding(12.dp)
         ) {
             Icon(
-                imageVector = if (isWarning) Icons.Outlined.Info else Icons.Outlined.ErrorOutline,
+                imageVector = when {
+                    isSuccess -> Icons.Outlined.CheckCircle
+                    isWarning -> Icons.Outlined.Info
+                    else -> Icons.Outlined.ErrorOutline
+                },
                 contentDescription = null,
                 tint = iconColor,
                 modifier = Modifier.size(18.dp)

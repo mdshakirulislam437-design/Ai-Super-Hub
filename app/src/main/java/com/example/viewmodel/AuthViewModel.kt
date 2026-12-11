@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -69,6 +70,9 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                             user = userSnapshot,
                             profile = profile
                         ) as AuthSessionState
+                    }
+                    .onStart {
+                        emit(AuthSessionState.Authenticated(user = userSnapshot, profile = null))
                     }
                     .catch {
                         emit(AuthSessionState.Authenticated(user = userSnapshot, profile = null))
@@ -115,12 +119,12 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
                 onSuccess = { user ->
                     val currentSettings = preferencesManager.settingsFlow.first()
                     profileRepository.ensureProfileOnSignIn(user, currentSettings)
-                    _actionState.value = AuthActionState.Success("Signed in as ${user.displayName}")
+                    _actionState.value = AuthActionState.Success("স্বাগতম, ${user.displayName}")
                 },
                 onFailure = { err ->
                     val message = when (err) {
                         is GoogleSignInCancelledException ->
-                            "Sign-in was cancelled. Please select an account to continue."
+                            "গুগল সাইন-ইন বাতিল করা হয়েছে। এগিয়ে যেতে একটি অ্যাকাউন্ট নির্বাচন করুন।"
                         else -> AuthValidators.mapThrowableToMessage(err)
                     }
                     _actionState.value = AuthActionState.Error(
@@ -133,20 +137,35 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun submitEmailSignIn(email: String, password: String) {
+        if (_actionState.value is AuthActionState.Loading) return
         val emailCheck = AuthValidators.validateEmail(email)
         if (!emailCheck.isValid) {
-            _actionState.value = AuthActionState.Error(emailCheck.errorMessage ?: "Invalid email.")
+            _actionState.value = AuthActionState.Error(emailCheck.errorMessage ?: "সঠিক ইমেইল লিখুন।")
             return
         }
         if (password.isBlank()) {
-            _actionState.value = AuthActionState.Error("Please enter your password.")
+            _actionState.value = AuthActionState.Error("অনুগ্রহ করে আপনার পাসওয়ার্ড লিখুন।")
             return
         }
-        // ProvisionFirebase enables Google Sign-In only; Email/Password requires manual Firebase Console setup.
-        _actionState.value = AuthActionState.Error(
-            message = "Email/Password sign-in is not enabled on the provisioned Firebase project yet. Enable the Email/Password provider in Firebase Console (Authentication → Sign-in method) or tap Continue with Google.",
-            requiresManualConsoleSetup = true
-        )
+        viewModelScope.launch {
+            _actionState.value = AuthActionState.Loading
+            authRepository.signInWithEmailPassword(email, password).fold(
+                onSuccess = { user ->
+                    val currentSettings = preferencesManager.settingsFlow.first()
+                    profileRepository.ensureProfileOnSignIn(user, currentSettings)
+                    _actionState.value = AuthActionState.Success("স্বাগতম, ${user.displayName}")
+                },
+                onFailure = { err ->
+                    val requiresConsoleSetup = err is FirebaseNotConfiguredException ||
+                        err.message?.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) == true ||
+                        (err as? com.google.firebase.auth.FirebaseAuthException)?.errorCode == "ERROR_OPERATION_NOT_ALLOWED"
+                    _actionState.value = AuthActionState.Error(
+                        message = AuthValidators.mapThrowableToMessage(err),
+                        requiresManualConsoleSetup = requiresConsoleSetup
+                    )
+                }
+            )
+        }
     }
 
     fun submitCreateAccount(
@@ -155,36 +174,55 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
         password: String,
         confirmPassword: String
     ) {
+        if (_actionState.value is AuthActionState.Loading) return
         val nameCheck = AuthValidators.validateDisplayName(name)
         if (!nameCheck.isValid) {
-            _actionState.value = AuthActionState.Error(nameCheck.errorMessage ?: "Invalid name.")
+            _actionState.value = AuthActionState.Error(nameCheck.errorMessage ?: "সঠিক নাম লিখুন।")
             return
         }
         val emailCheck = AuthValidators.validateEmail(email)
         if (!emailCheck.isValid) {
-            _actionState.value = AuthActionState.Error(emailCheck.errorMessage ?: "Invalid email.")
+            _actionState.value = AuthActionState.Error(emailCheck.errorMessage ?: "সঠিক ইমেইল লিখুন।")
             return
         }
         val passCheck = AuthValidators.validatePassword(password)
         if (!passCheck.isValid) {
-            _actionState.value = AuthActionState.Error(passCheck.errorMessage ?: "Weak password.")
+            _actionState.value = AuthActionState.Error(passCheck.errorMessage ?: "পাসওয়ার্ডটি দুর্বল।")
             return
         }
         val confirmCheck = AuthValidators.validateConfirmPassword(password, confirmPassword)
         if (!confirmCheck.isValid) {
-            _actionState.value = AuthActionState.Error(confirmCheck.errorMessage ?: "Passwords do not match.")
+            _actionState.value = AuthActionState.Error(confirmCheck.errorMessage ?: "দুটি পাসওয়ার্ড একরকম নয়।")
             return
         }
-        _actionState.value = AuthActionState.Error(
-            message = "Email/Password registration requires enabling the Email/Password sign-in provider in Firebase Console. Use Continue with Google to create your account immediately.",
-            requiresManualConsoleSetup = true
-        )
+        viewModelScope.launch {
+            _actionState.value = AuthActionState.Loading
+            authRepository.signUpWithEmailPassword(name, email, password).fold(
+                onSuccess = { user ->
+                    val currentSettings = preferencesManager.settingsFlow.first()
+                    profileRepository.ensureProfileOnSignIn(user, currentSettings)
+                    _actionState.value = AuthActionState.Success(
+                        "অ্যাকাউন্ট তৈরি হয়েছে! আপনার ইমেইলে একটি ভেরিফিকেশন লিংক পাঠানো হয়েছে।"
+                    )
+                },
+                onFailure = { err ->
+                    val requiresConsoleSetup = err is FirebaseNotConfiguredException ||
+                        err.message?.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) == true ||
+                        (err as? com.google.firebase.auth.FirebaseAuthException)?.errorCode == "ERROR_OPERATION_NOT_ALLOWED"
+                    _actionState.value = AuthActionState.Error(
+                        message = AuthValidators.mapThrowableToMessage(err),
+                        requiresManualConsoleSetup = requiresConsoleSetup
+                    )
+                }
+            )
+        }
     }
 
     fun submitForgotPassword(email: String) {
+        if (_actionState.value is AuthActionState.Loading) return
         val emailCheck = AuthValidators.validateEmail(email)
         if (!emailCheck.isValid) {
-            _actionState.value = AuthActionState.Error(emailCheck.errorMessage ?: "Invalid email.")
+            _actionState.value = AuthActionState.Error(emailCheck.errorMessage ?: "সঠিক ইমেইল লিখুন।")
             return
         }
         viewModelScope.launch {
@@ -192,13 +230,15 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
             authRepository.sendPasswordResetEmail(email).fold(
                 onSuccess = {
                     _actionState.value = AuthActionState.Success(
-                        "If an Email/Password account exists for $email, a reset link has been sent."
+                        "$email ঠিকানায় পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে (ইনবক্স ও স্প্যাম ফোল্ডার দেখুন)।"
                     )
                 },
                 onFailure = { err ->
+                    val requiresConsoleSetup = err is FirebaseNotConfiguredException ||
+                        err.message?.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) == true
                     _actionState.value = AuthActionState.Error(
                         message = AuthValidators.mapThrowableToMessage(err),
-                        requiresManualConsoleSetup = err.message?.contains("OPERATION_NOT_ALLOWED", ignoreCase = true) == true
+                        requiresManualConsoleSetup = requiresConsoleSetup
                     )
                 }
             )
@@ -207,21 +247,28 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
 
     fun submitChangePassword(currentPassword: String, newPassword: String, confirmPassword: String) {
         if (currentPassword.isBlank()) {
-            viewModelScope.launch { _authEvents.emit("Please enter your current password.") }
+            viewModelScope.launch { _authEvents.emit("অনুগ্রহ করে আপনার বর্তমান পাসওয়ার্ড লিখুন।") }
             return
         }
         val passCheck = AuthValidators.validatePassword(newPassword)
         if (!passCheck.isValid) {
-            viewModelScope.launch { _authEvents.emit(passCheck.errorMessage ?: "Invalid password.") }
+            viewModelScope.launch { _authEvents.emit(passCheck.errorMessage ?: "সঠিক নতুন পাসওয়ার্ড লিখুন।") }
             return
         }
         val confirmCheck = AuthValidators.validateConfirmPassword(newPassword, confirmPassword)
         if (!confirmCheck.isValid) {
-            viewModelScope.launch { _authEvents.emit(confirmCheck.errorMessage ?: "Passwords do not match.") }
+            viewModelScope.launch { _authEvents.emit(confirmCheck.errorMessage ?: "দুটি পাসওয়ার্ড একরকম নয়।") }
             return
         }
         viewModelScope.launch {
-            _authEvents.emit("Password changes apply only to Email/Password accounts. Manage Google password in your Google Account.")
+            authRepository.changePassword(currentPassword, newPassword).fold(
+                onSuccess = {
+                    _authEvents.emit("পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।")
+                },
+                onFailure = { err ->
+                    _authEvents.emit(AuthValidators.mapThrowableToMessage(err))
+                }
+            )
         }
     }
 

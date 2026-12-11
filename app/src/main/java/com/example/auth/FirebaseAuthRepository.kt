@@ -18,6 +18,7 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.Firebase
 import com.google.firebase.FirebaseApp
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
@@ -113,12 +114,12 @@ class FirebaseAuthRepository(
                 request = request
             )
             val googleCredential = extractGoogleCredential(result.credential)
-                ?: return Result.failure(IllegalStateException("Google Sign-In did not return an ID token."))
+                ?: return Result.failure(IllegalStateException("গুগল সাইন-ইন থেকে আইডি টোকেন পাওয়া যায়নি।"))
 
             val firebaseCredential = GoogleAuthProvider.getCredential(googleCredential.idToken, null)
             val authResult = firebaseAuth.signInWithCredential(firebaseCredential).awaitResult()
             val user = authResult.user
-                ?: return Result.failure(IllegalStateException("Firebase sign-in returned no user."))
+                ?: return Result.failure(IllegalStateException("Firebase সাইন-ইন সম্পন্ন হয়নি। অনুগ্রহ করে আবার চেষ্টা করুন।"))
             Result.success(user.toSnapshot())
         } catch (e: GetCredentialCancellationException) {
             Log.w(TAG, "Interactive Google Sign-In cancelled or credential flow rejected", e)
@@ -126,13 +127,63 @@ class FirebaseAuthRepository(
         } catch (e: NoCredentialException) {
             Log.w(TAG, "No Google credentials available on device", e)
             Result.failure(
-                IllegalStateException("No Google account is signed in on this device.")
+                IllegalStateException("এই ডিভাইসে কোনো Google অ্যাকাউন্ট যুক্ত নেই। আগে Google অ্যাকাউন্ট যোগ করুন।")
             )
         } catch (e: GetCredentialException) {
             Log.w(TAG, "Credential Manager error during Google Sign-In: ${e.type}", e)
             Result.failure(
-                IllegalStateException("Google Sign-In could not be completed. Please try again.")
+                IllegalStateException("Google Sign-In সম্পন্ন করা যায়নি। Firebase ও Google Play Services যাচাই করে আবার চেষ্টা করুন।")
             )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun signInWithEmailPassword(
+        email: String,
+        password: String
+    ): Result<AuthUserSnapshot> {
+        val firebaseAuth = auth ?: return Result.failure(FirebaseNotConfiguredException())
+        return try {
+            val authResult = firebaseAuth
+                .signInWithEmailAndPassword(email.trim(), password)
+                .awaitResult()
+            val user = authResult.user
+                ?: return Result.failure(IllegalStateException("ইমেইল সাইন-ইন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।"))
+            Result.success(user.toSnapshot())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun signUpWithEmailPassword(
+        displayName: String,
+        email: String,
+        password: String
+    ): Result<AuthUserSnapshot> {
+        val firebaseAuth = auth ?: return Result.failure(FirebaseNotConfiguredException())
+        val trimmedName = displayName.trim().take(80)
+        return try {
+            val authResult = firebaseAuth
+                .createUserWithEmailAndPassword(email.trim(), password)
+                .awaitResult()
+            val user = authResult.user
+                ?: return Result.failure(IllegalStateException("নতুন অ্যাকাউন্ট তৈরি করা যায়নি। আবার চেষ্টা করুন।"))
+            if (trimmedName.isNotEmpty()) {
+                runCatching {
+                    val profileReq = userProfileChangeRequest {
+                        this.displayName = trimmedName
+                    }
+                    user.updateProfile(profileReq).awaitResult()
+                    user.reload().awaitResult()
+                }
+            }
+            runCatching { user.sendEmailVerification().awaitResult() }
+            Result.success(user.toSnapshot(fallbackDisplayName = trimmedName))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -259,9 +310,34 @@ class FirebaseAuthRepository(
     }
 
     suspend fun sendPasswordResetEmail(email: String): Result<Unit> {
-        val firebaseAuth = auth ?: return Result.failure(IllegalStateException("Firebase Authentication is not initialized."))
+        val firebaseAuth = auth ?: return Result.failure(FirebaseNotConfiguredException())
         return try {
             firebaseAuth.sendPasswordResetEmail(email.trim()).awaitResult()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> {
+        val currentUser = auth?.currentUser
+            ?: return Result.failure(IllegalStateException("কোনো সক্রিয় সাইন-ইন সেশন নেই।"))
+        val userEmail = currentUser.email?.takeIf { it.isNotBlank() }
+            ?: return Result.failure(IllegalStateException("এই অ্যাকাউন্টের সাথে কোনো ইমেইল যুক্ত নেই।"))
+        val hasPasswordProvider = currentUser.providerData.any {
+            it.providerId == EmailAuthProvider.PROVIDER_ID
+        }
+        if (!hasPasswordProvider) {
+            return Result.failure(
+                IllegalStateException("Google অ্যাকাউন্টের পাসওয়ার্ড Google Account সেটিংস থেকে পরিবর্তন করতে হবে।")
+            )
+        }
+        return try {
+            val credential = EmailAuthProvider.getCredential(userEmail, currentPassword)
+            currentUser.reauthenticate(credential).awaitResult()
+            currentUser.updatePassword(newPassword).awaitResult()
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
@@ -313,10 +389,11 @@ class FirebaseAuthRepository(
         return null
     }
 
-    private fun FirebaseUser.toSnapshot(): AuthUserSnapshot {
+    private fun FirebaseUser.toSnapshot(fallbackDisplayName: String = ""): AuthUserSnapshot {
         return AuthUserSnapshot(
             uid = uid,
             displayName = displayName?.takeIf { it.isNotBlank() }
+                ?: fallbackDisplayName.takeIf { it.isNotBlank() }
                 ?: email?.substringBefore('@')
                 ?: "AI Super Hub User",
             email = email.orEmpty(),
@@ -334,9 +411,9 @@ class FirebaseAuthRepository(
 }
 
 class GoogleSignInCancelledException :
-    Exception("Sign-in was cancelled. Please select an account to continue.")
+    Exception("গুগল সাইন-ইন বাতিল করা হয়েছে। এগিয়ে যেতে একটি অ্যাকাউন্ট নির্বাচন করুন।")
 
 class FirebaseNotConfiguredException :
     IllegalStateException(
-        "Firebase configuration (app/google-services.json) is missing in this build. Google Sign-In and cloud sync are disabled until a valid Firebase configuration is added."
+        "এই বিল্ডে Firebase কনফিগারেশন (app/google-services.json) সম্পূর্ণ নয়। Google Sign-In ও ক্লাউড সিঙ্ক ব্যবহার করতে সঠিক Firebase কনফিগারেশন যোগ করুন।"
     )

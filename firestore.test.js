@@ -505,11 +505,111 @@ test("Uploaded files subcollection blocks dangerous extensions/MIME types and en
   await assertSucceeds(fileRef.delete());
 });
 
-test("Server-managed admin, payments, credits, subscriptions, securityEvents, and backups collections deny all client access", async () => {
+test("User profile rules enforce owner-only access, strict field validation, immutable fields, and unexpected-field rejection", async () => {
+  await testEnv.withSecurityRulesDisabled(async (ctx) => {
+    await ctx.firestore().collection("users").doc(BOB_UID).set({
+      ...validAliceProfile(),
+      uid: BOB_UID,
+      email: "bob@example.com",
+    });
+  });
+
+  const unauthDb = testEnv.unauthenticatedContext().firestore();
+  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const aliceRef = aliceDb.collection("users").doc(ALICE_UID);
+
+  // Public access to private user profiles denied
+  await assertFails(unauthDb.collection("users").doc(BOB_UID).get());
+  await assertFails(unauthDb.collection("users").doc(ALICE_UID).set(validAliceProfile()));
+
+  // Listing /users collection denied even for authenticated users
+  await assertFails(aliceDb.collection("users").get());
+
+  // Cross-user profile read, create, update, delete denied
+  await assertFails(aliceDb.collection("users").doc(BOB_UID).get());
+  await assertFails(aliceDb.collection("users").doc(BOB_UID).update({ displayName: "Hacked Bob" }));
+  await assertFails(aliceDb.collection("users").doc(BOB_UID).delete());
+
+  // Unexpected fields, non-free subscriptionStatus, invalid photoUrl, and future timestamps rejected on create
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), isAdmin: true })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), role: "admin" })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), id: ALICE_UID })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), subscriptionStatus: "premium_monthly" })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), photoUrl: "http://insecure.example.com/avatar.png" })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), displayName: "" })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), uid: BOB_UID })
+  );
+  await assertFails(
+    aliceRef.set({ ...validAliceProfile(), createdAt: new Date(Date.now() + 60000) })
+  );
+
+  // Valid owner create & partial profile update succeed
+  await assertSucceeds(aliceRef.set(validAliceProfile()));
+  await assertSucceeds(
+    aliceRef.update({
+      displayName: "Alice R.",
+      appLanguageCode: "bn",
+      themePreference: "light",
+      photoUrl: "https://lh3.googleusercontent.com/a/avatar",
+      updatedAt: new Date(Date.now() - 500),
+    })
+  );
+
+  // Privilege escalation, immutable uid/createdAt mutation, or unexpected ghost field update rejected
+  await assertFails(
+    aliceRef.update({
+      subscriptionStatus: "premium_monthly",
+      updatedAt: new Date(Date.now() - 200),
+    })
+  );
+  await assertFails(
+    aliceRef.update({
+      uid: BOB_UID,
+      updatedAt: new Date(Date.now() - 200),
+    })
+  );
+  await assertFails(
+    aliceRef.update({
+      createdAt: new Date(Date.now() - 200),
+      updatedAt: new Date(Date.now() - 200),
+    })
+  );
+  await assertFails(
+    aliceRef.update({
+      isAdmin: true,
+      updatedAt: new Date(Date.now() - 200),
+    })
+  );
+});
+
+test("Server-managed admin, admins, adminLogs, payments, credits, subscriptions, securityEvents, backups, and unlisted paths deny all client access", async () => {
   const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
   const unauthDb = testEnv.unauthenticatedContext().firestore();
 
-  for (const col of ["admin", "payments", "credits", "subscriptions", "securityEvents", "backups"]) {
+  for (const col of [
+    "admin",
+    "admins",
+    "adminLogs",
+    "payments",
+    "credits",
+    "subscriptions",
+    "securityEvents",
+    "backups",
+    "publicSettings",
+  ]) {
     await assertFails(aliceDb.collection(col).doc("doc_1").get());
     await assertFails(aliceDb.collection(col).doc("doc_1").set({ tampered: true }));
     await assertFails(unauthDb.collection(col).get());

@@ -116,6 +116,7 @@ fun AiSuperHubApp(
             is AuthSessionState.Authenticated -> {
                 LaunchedEffect(state.user.uid) {
                     PerformanceMonitor.recordAuthResolved()
+                    authViewModel.clearActionState()
                 }
                 key(state.user.uid) {
                     AuthenticatedWorkspaceShell(
