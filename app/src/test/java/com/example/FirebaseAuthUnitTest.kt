@@ -106,4 +106,10 @@ class FirebaseAuthUnitTest {
         val changePassResult = repository.changePassword("OldPass1!", "NewPass1!")
         assertTrue(changePassResult.isFailure)
     }
+
+    @Test
+    fun buildConfig_exposesExpectedApplicationIdAndFirebaseConfiguredFlag() {
+        assertEquals("com.aistudio.aisuperhub.qmtxzv", BuildConfig.APPLICATION_ID)
+        assertTrue(BuildConfig.FIREBASE_CONFIGURED)
+    }
 }

@@ -58,14 +58,23 @@ class FirebaseAuthRepository(
 
     fun isFirebaseConfigured(context: Context): Boolean {
         if (!BuildConfig.FIREBASE_CONFIGURED) return false
-        val appInitialized = runCatching { FirebaseApp.getApps(context).isNotEmpty() }.getOrDefault(false)
-        return appInitialized && resolveWebClientId(context) != null
+        val appContext = context.applicationContext ?: context
+        val appInitialized = runCatching {
+            if (FirebaseApp.getApps(appContext).isEmpty()) {
+                FirebaseApp.initializeApp(appContext)
+            }
+            FirebaseApp.getApps(appContext).isNotEmpty()
+        }.getOrDefault(false)
+        return appInitialized &&
+            resolveStringResource(appContext, "google_app_id") != null &&
+            resolveStringResource(appContext, "project_id") != null &&
+            resolveWebClientId(appContext) != null
     }
 
     @Suppress("DiscouragedApi")
-    internal fun resolveWebClientId(context: Context): String? {
+    internal fun resolveStringResource(context: Context, resourceName: String): String? {
         val resId = context.resources.getIdentifier(
-            "default_web_client_id",
+            resourceName,
             "string",
             context.packageName
         )
@@ -75,6 +84,9 @@ class FirebaseAuthRepository(
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
     }
+
+    internal fun resolveWebClientId(context: Context): String? =
+        resolveStringResource(context, "default_web_client_id")
 
     fun currentUserSnapshot(): AuthUserSnapshot? = auth?.currentUser?.toSnapshot()
 

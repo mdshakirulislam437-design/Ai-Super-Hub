@@ -16,6 +16,7 @@ import com.example.model.AuthSessionState
 import com.example.model.AuthUserSnapshot
 import com.example.model.ThemeMode
 import com.example.model.UserProfile
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -52,6 +53,14 @@ class AuthViewModel(application: Application) : AndroidViewModel(application) {
     val authEvents = _authEvents.asSharedFlow()
 
     private var silentSignInAttempted = false
+
+    init {
+        runCatching {
+            if (FirebaseApp.getApps(application).isEmpty()) {
+                FirebaseApp.initializeApp(application)
+            }
+        }
+    }
 
     val sessionState: StateFlow<AuthSessionState> = authRepository.observeAuthState()
         .flatMapLatest { userSnapshot ->

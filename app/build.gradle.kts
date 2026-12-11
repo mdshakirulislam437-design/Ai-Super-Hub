@@ -3,15 +3,12 @@ plugins {
   alias(libs.plugins.kotlin.compose)
   alias(libs.plugins.google.devtools.ksp)
   alias(libs.plugins.secrets)
+  alias(libs.plugins.google.services)
 }
 
 val hasGoogleServicesJson = file("google-services.json").isFile
-if (hasGoogleServicesJson) {
-  apply(plugin = libs.plugins.google.services.get().pluginId)
-} else {
-  logger.lifecycle(
-    "app/google-services.json not found — skipping Google Services plugin; Firebase features will report unconfigured at runtime."
-  )
+check(hasGoogleServicesJson) {
+  "app/google-services.json not found — download the real google-services.json for Firebase project ai-super-hub-4e66d into app/."
 }
 
 android {
