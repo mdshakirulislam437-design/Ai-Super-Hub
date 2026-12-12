@@ -28,14 +28,40 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Configure Google Services if secret is provided
+      - name: Configure and verify Google Services config
         env:
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
-          else
-            echo "GOOGLE_SERVICES_JSON secret not set; building without Firebase config."
+          fi
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::app/google-services.json is missing. Commit app/google-services.json or set the GOOGLE_SERVICES_JSON secret for ai-super-hub-4e66d."
+            exit 1
+          fi
+          python3 - <<'PY'
+          import json, sys
+          with open("app/google-services.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          project_id = data.get("project_info", {}).get("project_id")
+          packages = [
+              c.get("client_info", {}).get("android_client_info", {}).get("package_name")
+              for c in data.get("client", [])
+          ]
+          if project_id != "ai-super-hub-4e66d":
+              print(f"::error::Invalid Firebase project_id in app/google-services.json: {project_id!r} (expected 'ai-super-hub-4e66d')", file=sys.stderr)
+              sys.exit(1)
+          if "com.aistudio.aisuperhub.qmtxzv" not in packages:
+              print(f"::error::Missing Android package 'com.aistudio.aisuperhub.qmtxzv' in app/google-services.json: {packages}", file=sys.stderr)
+              sys.exit(1)
+          print("Verified app/google-services.json for ai-super-hub-4e66d / com.aistudio.aisuperhub.qmtxzv")
+          PY
+
+      - name: Accept Android SDK licenses if sdkmanager is available
+        run: |
+          SDK_DIR="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          if [ -n "$SDK_DIR" ] && [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
           fi
 
       - name: Prepare debug keystore for CI build
